@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HM Herbalmool | Luxury 100ml Eau de Parfum</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #070707;
+            --bg-card: #121212;
+            --bg-card-top: #1a1a1a;
+            --gold: #d4af37;
+            --gold-light: #f6e27a;
+            --gold-dark: #aa771c;
+            --gold-grad: linear-gradient(135deg, #aa771c 0%, #d4af37 40%, #f6e27a 70%, #aa771c 100%);
+            --text-white: #f9fafb;
+            --text-muted: #b0b3b8;
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            padding-bottom: 78px;
+            background: var(--bg-black);
+            color: var(--text-white);
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .brand-font { font-family: 'Cinzel', serif; margin: 0; }
+
+        /* Glass Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .logo-main {
+            font-family: 'Cinzel', serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            background: var(--gold-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .header-call {
+            background: var(--gold-grad);
+            color: #111;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 16px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 62px 20px 55px;
+            background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.2) 0%, #070707 65%);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        }
+
+        .hero-tag {
+            display: inline-block;
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            color: var(--gold-light);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 30px;
+            background: rgba(212, 175, 55, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            line-height: 1.3;
+            letter-spacing: 1px;
+            background: var(--gold-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 15px;
+            max-width: 600px;
+            margin: 16px auto 28px;
+            line-height: 1.6;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gold-grad);
+            color: #111;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 13px 28px;
+            border-radius: 50px;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 45%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.45), rgba(255,255,255,0));
+            transform: skewX(-25deg);
+            animation: shine 3.5s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        /* Highlights Strip */
+        .highlights {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            max-width: 960px;
+            margin: -24px auto 40px;
+            padding: 18px 14px;
+            background: #141414;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .highlight-item {
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .highlight-item span {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* Section */
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 18px 45px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 28px;
+            color: var(--gold-light);
+            letter-spacing: 1.2px;
+            margin-bottom: 8px;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 34px;
+        }
+
+        /* Grid & Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+        }
+
+        .card-visual {
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        }
+
+        /* Jab aap real photo server par daal dein, to card-visual ke andar img tag use karein */
+        .card-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #0d0d0d;
+            padding: 10px;
+        }
+
+        .bg-gold { background: radial-gradient(circle, rgba(212,175,55,0.28) 0%, #0d0d0d 75%); }
+        .bg-sea { background: radial-gradient(circle, rgba(28,110,164,0.32) 0%, #0d0d0d 75%); }
+        .bg-steel { background: radial-gradient(circle, rgba(160,170,185,0.26) 0%, #0d0d0d 75%); }
+        .bg-noir { background: radial-gradient(circle, rgba(95,95,95,0.28) 0%, #090909 75%); }
+        .bg-grace { background: radial-gradient(circle, rgba(205,140,145,0.28) 0%, #0d0d0d 75%); }
+
+        .edp-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            color: var(--gold-light);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .card-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            gap: 12px;
+        }
+
+        .perfume-name {
+            font-size: 21px;
+            color: var(--gold-light);
+            letter-spacing: 0.8px;
+        }
+
+        .perfume-tag {
+            font-size: 12px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .perfume-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 8px;
+        }
+
+        .btn-wa {
+            flex: 1;
+            background: var(--whatsapp);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.25s;
+        }
+
+        .btn-wa:hover { background: var(--whatsapp-dark); }
+
+        .btn-call {
+            width: 50px;
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            text-decoration: none;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(212, 175, 55, 0.08);
+        }
+
+        /* Combo Banner */
+        .combo-banner {
+            max-width: 960px;
+            margin: 0 auto 45px;
+            padding: 32px 22px;
+            text-align: center;
+            background: linear-gradient(135deg, #16130b 0%, #0d0d0d 100%);
+            border: 1px dashed var(--gold);
+            border-radius: 16px;
+        }
+
+        .combo-banner h2 {
+            color: var(--gold-light);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .combo-banner p {
+            color: var(--text-muted);
+            font-size: 14px;
+            max-width: 580px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            background: #0d0d0d;
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+            text-align: center;
+            padding: 34px 20px 30px;
+        }
+
+        footer h3 {
+            color: var(--gold-light);
+            font-size: 22px;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        .insta-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: var(--gold-light);
+            text-decoration: none;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            padding: 7px 18px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Sticky Mobile Bar */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%;
+            background: rgba(12, 12, 12, 0.94);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(212, 175, 55, 0.35);
+            display: flex;
+            gap: 10px;
+            padding: 11px 14px;
+            z-index: 999;
+        }
+
+        .bottom-call {
+            flex: 1;
+            background: #1f1f1f;
+            color: var(--gold-light);
+            border: 1px solid var(--gold);
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .bottom-wa {
+            flex: 1;
+            background: var(--whatsapp);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span class="logo-main">HM HERBALMOOL</span>
+            <span class="logo-sub">By Miksha Enterprises</span>
+        </div>
+        <a href="tel:7988001416" class="header-call">📞 Call</a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-tag">Luxury Eau de Parfum Collection</div>
+        <h1>Signature Scents Crafted<br>For A Lasting Impression</h1>
+        <p>Premium 100ml Eau de Parfum bottles — daily wear se lekar special occasions tak. Rate aur combo offers jaanne ke liye seedha WhatsApp par baat karein.</p>
+        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20100ml%20perfume%20collection%20aur%20rates%20ke%20baare%20me%20janna%20hai." class="hero-btn shimmer">Order & Price on WhatsApp</a>
+    </section>
+
+    <div class="highlights">
+        <div class="highlight-item"><span>✨</span>100ml Eau de Parfum</div>
+        <div class="highlight-item"><span>🖤</span>Premium Quality Blend</div>
+        <div class="highlight-item"><span>🎁</span>Combo Packs Available</div>
+        <div class="highlight-item"><span>💬</span>Direct WhatsApp Support</div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Our 5 Signature Perfumes</h2>
+        <p class="section-sub">Apni pasand ka fragrance chunein aur turant WhatsApp par rate & availability puchein</p>
+
+        <div class="grid">
+
+            <!-- 1. Gold Bullion -->
+            <div class="card">
+                <div class="card-visual bg-gold">
+                    <span class="edp-badge">100ml EDP</span>
+                    <!-- Real photo lagane ke liye neeche ka svg hata kar <img src="/perfume/gold-bullion.jpg" alt="Gold Bullion"> lagayein -->
+                    <svg width="96" height="140" viewBox="0 0 96 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="34" y="8" width="28" height="24" rx="4" fill="#d4af37" stroke="#f6e27a" stroke-width="1.5"/>
+                        <rect x="41" y="32" width="14" height="10" fill="#aa771c"/>
+                        <rect x="16" y="42" width="64" height="88" rx="10" fill="#1b160a" stroke="#d4af37" stroke-width="2"/>
+                        <rect x="26" y="64" width="44" height="36" rx="4" fill="#0d0d0d" stroke="#f6e27a" stroke-width="1"/>
+                        <text x="48" y="80" fill="#f6e27a" font-size="8" font-family="Cinzel, serif" text-anchor="middle" font-weight="700">GOLD</text>
+                        <text x="48" y="92" fill="#d4af37" font-size="7" font-family="Cinzel, serif" text-anchor="middle">BULLION</text>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="perfume-tag">Royal & Rich</div>
+                    <h3 class="perfume-name">Gold Bullion</h3>
+                    <p class="perfume-desc">Special occasions, celebrations aur shaam ki gatherings ke liye ek bold, royal luxury fragrance.</p>
+                    <div class="btn-group">
+                        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20Gold%20Bullion%20(100ml)%20perfume%20ka%20rate%20aur%20order%20detail%20bataiye." class="btn-wa shimmer">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449C18.24 1.174 15.22 0 12 0 5.463 0 .14 5.304.135 11.82c-.002 2.083.541 4.113 1.579 5.897L0 24l6.431-1.684c1.716.945 3.666 1.444 5.688 1.445h.004c6.536 0 11.86-5.304 11.864-11.82.003-3.159-1.22-6.13-3.467-8.392zm-8.524 18.23h-.003c-1.764-.001-3.491-.472-5.003-1.365l-.359-.213-3.719.973.993-3.612-.234-.372A9.794 9.794 0 0 1 2.14 11.821c.004-5.394 4.407-9.78 9.813-9.78 2.624.002 5.09.102 6.943 1.956 1.85 1.852 2.87 4.312 2.868 6.936-.005 5.396-4.408 9.782-9.814 9.782z"/></svg>
+                            Order on WhatsApp
+                        </a>
+                        <a href="tel:7988001416" class="btn-call">📞</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Deep Sea Velour -->
+            <div class="card">
+                <div class="card-visual bg-sea">
+                    <span class="edp-badge">100ml EDP</span>
+                    <svg width="96" height="140" viewBox="0 0 96 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="34" y="8" width="28" height="24" rx="4" fill="#1e293b" stroke="#d4af37" stroke-width="1.5"/>
+                        <rect x="41" y="32" width="14" height="10" fill="#d4af37"/>
+                        <rect x="16" y="42" width="64" height="88" rx="10" fill="#0d2336" stroke="#d4af37" stroke-width="2"/>
+                        <rect x="26" y="64" width="44" height="36" rx="4" fill="#07131e" stroke="#60a5fa" stroke-width="1"/>
+                        <text x="48" y="80" fill="#e0f2fe" font-size="7.5" font-family="Cinzel, serif" text-anchor="middle" font-weight="700">DEEP SEA</text>
+                        <text x="48" y="92" fill="#d4af37" font-size="7" font-family="Cinzel, serif" text-anchor="middle">VELOUR</text>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="perfume-tag">Fresh & Aquatic</div>
+                    <h3 class="perfume-name">Deep Sea Velour</h3>
+                    <p class="perfume-desc">Rozana office aur daytime wear ke liye ek fresh, crisp aur sophisticated signature fragrance.</p>
+                    <div class="btn-group">
+                        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20Deep%20Sea%20Velour%20(100ml)%20perfume%20ka%20rate%20aur%20order%20detail%20bataiye." class="btn-wa shimmer">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449C18.24 1.174 15.22 0 12 0 5.463 0 .14 5.304.135 11.82c-.002 2.083.541 4.113 1.579 5.897L0 24l6.431-1.684c1.716.945 3.666 1.444 5.688 1.445h.004c6.536 0 11.86-5.304 11.864-11.82.003-3.159-1.22-6.13-3.467-8.392zm-8.524 18.23h-.003c-1.764-.001-3.491-.472-5.003-1.365l-.359-.213-3.719.973.993-3.612-.234-.372A9.794 9.794 0 0 1 2.14 11.821c.004-5.394 4.407-9.78 9.813-9.78 2.624.002 5.09.102 6.943 1.956 1.85 1.852 2.87 4.312 2.868 6.936-.005 5.396-4.408 9.782-9.814 9.782z"/></svg>
+                            Order on WhatsApp
+                        </a>
+                        <a href="tel:7988001416" class="btn-call">📞</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Metallic Forge -->
+            <div class="card">
+                <div class="card-visual bg-steel">
+                    <span class="edp-badge">100ml EDP</span>
+                    <svg width="96" height="140" viewBox="0 0 96 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="34" y="8" width="28" height="24" rx="4" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <rect x="41" y="32" width="14" height="10" fill="#94a3b8"/>
+                        <rect x="16" y="42" width="64" height="88" rx="10" fill="#1e2229" stroke="#cbd5e1" stroke-width="2"/>
+                        <rect x="26" y="64" width="44" height="36" rx="4" fill="#0d0f12" stroke="#d4af37" stroke-width="1"/>
+                        <text x="48" y="80" fill="#e2e8f0" font-size="7" font-family="Cinzel, serif" text-anchor="middle" font-weight="700">METALLIC</text>
+                        <text x="48" y="92" fill="#d4af37" font-size="7.5" font-family="Cinzel, serif" text-anchor="middle">FORGE</text>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="perfume-tag">Sharp & Modern</div>
+                    <h3 class="perfume-name">Metallic Forge</h3>
+                    <p class="perfume-desc">Strong confidence aur modern personality ke liye ek clean, sharp aur standout daily scent.</p>
+                    <div class="btn-group">
+                        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20Metallic%20Forge%20(100ml)%20perfume%20ka%20rate%20aur%20order%20detail%20bataiye." class="btn-wa shimmer">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449C18.24 1.174 15.22 0 12 0 5.463 0 .14 5.304.135 11.82c-.002 2.083.541 4.113 1.579 5.897L0 24l6.431-1.684c1.716.945 3.666 1.444 5.688 1.445h.004c6.536 0 11.86-5.304 11.864-11.82.003-3.159-1.22-6.13-3.467-8.392zm-8.524 18.23h-.003c-1.764-.001-3.491-.472-5.003-1.365l-.359-.213-3.719.973.993-3.612-.234-.372A9.794 9.794 0 0 1 2.14 11.821c.004-5.394 4.407-9.78 9.813-9.78 2.624.002 5.09.102 6.943 1.956 1.85 1.852 2.87 4.312 2.868 6.936-.005 5.396-4.408 9.782-9.814 9.782z"/></svg>
+                            Order on WhatsApp
+                        </a>
+                        <a href="tel:7988001416" class="btn-call">📞</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Instant Noir -->
+            <div class="card">
+                <div class="card-visual bg-noir">
+                    <span class="edp-badge">100ml EDP</span>
+                    <svg width="96" height="140" viewBox="0 0 96 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="34" y="8" width="28" height="24" rx="4" fill="#171717" stroke="#d4af37" stroke-width="1.5"/>
+                        <rect x="41" y="32" width="14" height="10" fill="#aa771c"/>
+                        <rect x="16" y="42" width="64" height="88" rx="10" fill="#0d0d0d" stroke="#d4af37" stroke-width="2"/>
+                        <rect x="26" y="64" width="44" height="36" rx="4" fill="#050505" stroke="#d4af37" stroke-width="1"/>
+                        <text x="48" y="80" fill="#f6e27a" font-size="7.5" font-family="Cinzel, serif" text-anchor="middle" font-weight="700">INSTANT</text>
+                        <text x="48" y="92" fill="#d4af37" font-size="8" font-family="Cinzel, serif" text-anchor="middle">NOIR</text>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="perfume-tag">Dark & Intense</div>
+                    <h3 class="perfume-name">Instant Noir</h3>
+                    <p class="perfume-desc">Night outings aur winter evenings ke liye ek intense, magnetic aur deep dark blend.</p>
+                    <div class="btn-group">
+                        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20Instant%20Noir%20(100ml)%20perfume%20ka%20rate%20aur%20order%20detail%20bataiye." class="btn-wa shimmer">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449C18.24 1.174 15.22 0 12 0 5.463 0 .14 5.304.135 11.82c-.002 2.083.541 4.113 1.579 5.897L0 24l6.431-1.684c1.716.945 3.666 1.444 5.688 1.445h.004c6.536 0 11.86-5.304 11.864-11.82.003-3.159-1.22-6.13-3.467-8.392zm-8.524 18.23h-.003c-1.764-.001-3.491-.472-5.003-1.365l-.359-.213-3.719.973.993-3.612-.234-.372A9.794 9.794 0 0 1 2.14 11.821c.004-5.394 4.407-9.78 9.813-9.78 2.624.002 5.09.102 6.943 1.956 1.85 1.852 2.87 4.312 2.868 6.936-.005 5.396-4.408 9.782-9.814 9.782z"/></svg>
+                            Order on WhatsApp
+                        </a>
+                        <a href="tel:7988001416" class="btn-call">📞</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Aura of Grace -->
+            <div class="card">
+                <div class="card-visual bg-grace">
+                    <span class="edp-badge">100ml EDP</span>
+                    <svg width="96" height="140" viewBox="0 0 96 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="34" y="8" width="28" height="24" rx="4" fill="#c98a8e" stroke="#f6e27a" stroke-width="1.5"/>
+                        <rect x="41" y="32" width="14" height="10" fill="#d4af37"/>
+                        <rect x="16" y="42" width="64" height="88" rx="10" fill="#261618" stroke="#e6b8b7" stroke-width="2"/>
+                        <rect x="26" y="64" width="44" height="36" rx="4" fill="#140b0c" stroke="#f6e27a" stroke-width="1"/>
+                        <text x="48" y="80" fill="#f7d6d0" font-size="7.5" font-family="Cinzel, serif" text-anchor="middle" font-weight="700">AURA OF</text>
+                        <text x="48" y="92" fill="#f6e27a" font-size="8" font-family="Cinzel, serif" text-anchor="middle">GRACE</text>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="perfume-tag">Elegant & Soft</div>
+                    <h3 class="perfume-name">Aura of Grace</h3>
+                    <p class="perfume-desc">Classy, smooth aur graceful aura ke liye design kiya gaya ek timeless fragrance — gifting ke liye bhi perfect.</p>
+                    <div class="btn-group">
+                        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20Aura%20of%20Grace%20(100ml)%20perfume%20ka%20rate%20aur%20order%20detail%20bataiye." class="btn-wa shimmer">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449C18.24 1.174 15.22 0 12 0 5.463 0 .14 5.304.135 11.82c-.002 2.083.541 4.113 1.579 5.897L0 24l6.431-1.684c1.716.945 3.666 1.444 5.688 1.445h.004c6.536 0 11.86-5.304 11.864-11.82.003-3.159-1.22-6.13-3.467-8.392zm-8.524 18.23h-.003c-1.764-.001-3.491-.472-5.003-1.365l-.359-.213-3.719.973.993-3.612-.234-.372A9.794 9.794 0 0 1 2.14 11.821c.004-5.394 4.407-9.78 9.813-9.78 2.624.002 5.09.102 6.943 1.956 1.85 1.852 2.87 4.312 2.868 6.936-.005 5.396-4.408 9.782-9.814 9.782z"/></svg>
+                            Order on WhatsApp
+                        </a>
+                        <a href="tel:7988001416" class="btn-call">📞</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="combo-banner">
+        <h2>Apna Custom Combo Banayein</h2>
+        <p>Apni pasand ke koi bhi 2 perfumes ka combo pack ya bulk/gifting order ke liye seedha WhatsApp par message karein.</p>
+        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%202%20perfumes%20ke%20combo%20pack%20ka%20rate%20janna%20hai." class="hero-btn shimmer">Combo Rate Puchein</a>
+    </div>
+
+    <footer>
+        <h3>HM HERBALMOOL</h3>
+        <p>A Brand by Miksha Enterprises</p>
+        <p>Helpline & WhatsApp: 7988001416</p>
+        <a href="https://instagram.com/hm_herbalmool_2" target="_blank" rel="noopener" class="insta-link">Instagram: @hm_herbalmool_2</a>
+    </footer>
+
+    <div class="bottom-bar">
+        <a href="tel:7988001416" class="bottom-call">📞 Call Now</a>
+        <a href="https://wa.me/917988001416?text=Hello%20HM%20Herbalmool%2C%20mujhe%20perfumes%20ke%20baare%20me%20jankari%20chahiye." class="bottom-wa">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449C18.24 1.174 15.22 0 12 0 5.463 0 .14 5.304.135 11.82c-.002 2.083.541 4.113 1.579 5.897L0 24l6.431-1.684c1.716.945 3.666 1.444 5.688 1.445h.004c6.536 0 11.86-5.304 11.864-11.82.003-3.159-1.22-6.13-3.467-8.392zm-8.524 18.23h-.003c-1.764-.001-3.491-.472-5.003-1.365l-.359-.213-3.719.973.993-3.612-.234-.372A9.794 9.794 0 0 1 2.14 11.821c.004-5.394 4.407-9.78 9.813-9.78 2.624.002 5.09.102 6.943 1.956 1.85 1.852 2.87 4.312 2.868 6.936-.005 5.396-4.408 9.782-9.814 9.782z"/></svg>
+            WhatsApp
+        </a>
+    </div>
+
+</body>
+</html>
