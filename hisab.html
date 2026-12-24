@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HM Herbalmool | Easy Hisab</title>
+    <title>HM Herbalmool | Live Hisab</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -31,12 +31,27 @@
         #toast {
             position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
             background: #16a34a; color: #fff; padding: 11px 20px; border-radius: 30px;
-            font-size: 14px; font-weight: 600; z-index: 999;
+            font-size: 14px; font-weight: 600; z-index: 1100;
             box-shadow: 0 10px 25px rgba(0,0,0,0.6); opacity: 0; pointer-events: none;
-            transition: opacity 0.25s; white-space: nowrap;
+            transition: opacity 0.25s; max-width: 92vw; text-align: center;
         }
         #toast.show { opacity: 1; }
         #toast.err { background: #dc2626; }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(3px);
+            display: none; align-items: center; justify-content: center; flex-direction: column;
+            gap: 12px; z-index: 1000;
+        }
+        #loading-overlay.show { display: flex; }
+        .spinner {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 4px solid rgba(212,175,55,0.22); border-top-color: var(--gold-light);
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #loading-text { color: var(--gold-light); font-size: 14px; font-weight: 600; }
 
         /* Login */
         #login-screen {
@@ -53,6 +68,11 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
         .login-box p { color: var(--muted); font-size: 13px; margin: 6px 0 22px; }
+        .sync-badge {
+            display: inline-block; font-size: 11px; color: var(--green);
+            background: var(--green-bg); border: 1px solid rgba(34,197,94,0.35);
+            padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; font-weight: 600;
+        }
         .pass-wrap { position: relative; }
         .eye-btn {
             position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
@@ -77,6 +97,7 @@
             display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         }
         .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-gold { background: var(--gold-grad); color: #111; }
         .btn-green { background: #16a34a; color: #fff; }
         .btn-red { background: #dc2626; color: #fff; }
@@ -89,14 +110,15 @@
             position: sticky; top: 0; z-index: 100;
             background: rgba(12,12,12,0.95); backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border);
-            padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
         }
         .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .hdr-right { display: flex; align-items: center; gap: 7px; }
         .hdr-title { font-size: 17px; font-weight: 800; color: var(--gold-light); white-space: nowrap; }
         .role-pill {
             font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px;
             background: rgba(212,175,55,0.16); color: var(--gold-light); border: 1px solid var(--border);
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px;
         }
 
         /* Nav Tabs */
@@ -108,7 +130,7 @@
         .tabs-2 { grid-template-columns: 1fr 1fr; }
         .tab-btn {
             background: var(--card); color: var(--muted); border: 1px solid #2c2c2c;
-            padding: 11px 6px; border-radius: 12px; font-size: 13px; font-weight: 600;
+            padding: 11px 4px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
             cursor: pointer; text-align: center;
         }
         .tab-btn.active { background: var(--gold-grad); color: #111; border-color: transparent; }
@@ -215,14 +237,20 @@
 
     <div id="toast"></div>
 
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-text">Google Sheet se connect ho raha hai...</div>
+    </div>
+
     <!-- LOGIN SCREEN -->
     <div id="login-screen">
         <div class="login-box">
             <h2>HM HERBALMOOL</h2>
             <p>Apna ID aur Password daal kar login karein</p>
+            <div class="sync-badge">● Google Sheet Live Sync</div>
             <div class="field">
                 <label>Login ID</label>
-                <input type="text" id="login-id" placeholder="e.g. owner ya rahul1" autocapitalize="none" autocorrect="off" autocomplete="username">
+                <input type="text" id="login-id" placeholder="Apna ID daalein" autocapitalize="none" autocorrect="off" autocomplete="username" onkeydown="if(event.key==='Enter') document.getElementById('login-pass').focus()">
             </div>
             <div class="field">
                 <label>Password</label>
@@ -243,7 +271,10 @@
                 <span class="hdr-title brand">HM HISAB</span>
                 <span class="role-pill">Owner</span>
             </div>
-            <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+            <div class="hdr-right">
+                <button class="btn btn-dark btn-sm" onclick="refreshData()" title="Refresh">🔄</button>
+                <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+            </div>
         </header>
 
         <nav class="tabs tabs-4">
@@ -325,22 +356,20 @@
 
                 <div class="card">
                     <h3>👥 Har Agent ka Alag Hisab (<span id="o-ag-date-lbl"></span>)</h3>
-                    <p class="note">Kisi bhi agent par tap karke sirf uski entries dekhein ya sudharein.</p>
+                    <p class="note">Kisi bhi agent par tap karke sirf uski entries dekhein ya delete karein.</p>
                     <div id="o-agent-summary-list"></div>
                 </div>
 
                 <div class="card">
-                    <h3>⬇️ Download & Backup</h3>
+                    <h3>⬇️ Download & Sheet Controls</h3>
+                    <p class="note">Saara data seedha aapki Google Sheet mein live save ho raha hai.</p>
                     <div class="row2">
                         <button class="btn btn-gold btn-sm" onclick="exportSalesCSV()">Excel (Sales CSV)</button>
-                        <button class="btn btn-dark btn-sm" onclick="exportJSON()">Backup Save</button>
+                        <button class="btn btn-dark btn-sm" onclick="exportStockCSV()">Excel (Stock CSV)</button>
                     </div>
                     <div class="row2" style="margin-top:8px;">
-                        <label class="btn btn-dark btn-sm" style="cursor:pointer;">
-                            Backup Restore
-                            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
-                        </label>
-                        <button class="btn btn-red btn-sm" onclick="resetAll()">Data Reset</button>
+                        <button class="btn btn-dark btn-sm" onclick="exportJSON()">Backup Download</button>
+                        <button class="btn btn-red btn-sm" onclick="resetAll()">Sheet Data Reset</button>
                     </div>
                 </div>
             </section>
@@ -362,7 +391,7 @@
                     <div class="row2">
                         <div class="field">
                             <label>Kitni Bottles</label>
-                            <input type="number" id="pur-qty" inputmode="numeric" min="1" placeholder="e.g. 20">
+                            <input type="number" id="pur-qty" inputmode="numeric" min="1" step="1" placeholder="e.g. 20">
                         </div>
                         <div class="field">
                             <label>1 Bottle Rate (₹)</label>
@@ -392,11 +421,11 @@
                     <div class="row2">
                         <div class="field">
                             <label>Qty (Bottles)</label>
-                            <input type="number" id="o-sale-qty" inputmode="numeric" min="1" value="1">
+                            <input type="number" id="o-sale-qty" inputmode="numeric" min="1" step="1" value="1">
                         </div>
                         <div class="field">
                             <label>Total Bikri (₹)</label>
-                            <input type="number" id="o-sale-amt" inputmode="decimal" min="0" placeholder="e.g. 699">
+                            <input type="number" id="o-sale-amt" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 699">
                         </div>
                     </div>
                     <div class="field">
@@ -428,7 +457,7 @@
             <section id="o-tab-agents" class="hidden">
                 <div class="card">
                     <h3>➕ Naya Agent Add Karein</h3>
-                    <p class="note">ID aur Password bana kar agent ko de dein — wo login karega to sirf uska apna dashboard khulega.</p>
+                    <p class="note">ID aur Password bana kar agent ko de dein — wo kisi bhi phone se login karega to sirf uska apna dashboard khulega.</p>
                     <div class="field">
                         <label>Agent ka Naam</label>
                         <input type="text" id="ag-name" placeholder="e.g. Rahul">
@@ -445,7 +474,7 @@
                     </div>
                     <div class="field">
                         <label>Mahine ki Salary (₹)</label>
-                        <input type="number" id="ag-sal" inputmode="decimal" min="0" placeholder="e.g. 10000">
+                        <input type="number" id="ag-sal" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 10000">
                     </div>
                     <button class="btn btn-gold btn-full" onclick="addAgent()">👤 Agent Add Karein</button>
                 </div>
@@ -468,7 +497,7 @@
                         </div>
                         <div class="field">
                             <label>Mahine ka ₹</label>
-                            <input type="number" id="fix-amt" inputmode="decimal" min="0" placeholder="e.g. 5000">
+                            <input type="number" id="fix-amt" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 5000">
                         </div>
                     </div>
                     <button class="btn btn-gold btn-full" onclick="addFixed()">+ Fixed Kharcha Add</button>
@@ -487,7 +516,7 @@
                         </div>
                         <div class="field">
                             <label>Amount (₹)</label>
-                            <input type="number" id="o-exp-amt" inputmode="decimal" min="0" placeholder="e.g. 150">
+                            <input type="number" id="o-exp-amt" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 150">
                         </div>
                     </div>
                     <div class="row2">
@@ -511,7 +540,7 @@
 
                 <div class="card">
                     <div class="date-bar" style="justify-content:space-between;">
-                        <h3 style="margin:0;">📋 Sab Rozana Kharche</h3>
+                        <h3 style="margin:0;">📋 Sab Rozana Kharche (<span id="o-exp-total-lbl">₹0</span>)</h3>
                         <button class="btn btn-dark btn-sm" onclick="document.getElementById('o-exp-filter').value=''; renderOwnerExpenses();">All</button>
                     </div>
                     <input type="date" id="o-exp-filter" style="margin-bottom:10px;" onchange="renderOwnerExpenses()">
@@ -529,7 +558,10 @@
                 <span class="hdr-title brand">HM</span>
                 <span class="role-pill" id="ag-hdr-name">Agent</span>
             </div>
-            <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+            <div class="hdr-right">
+                <button class="btn btn-dark btn-sm" onclick="refreshData()" title="Refresh">🔄</button>
+                <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+            </div>
         </header>
 
         <nav class="tabs tabs-2">
@@ -567,13 +599,13 @@
                         <label>Kitni Bottles</label>
                         <div class="stepper">
                             <button type="button" class="step-btn" onclick="stepAgentQty(-1)">−</button>
-                            <input type="number" id="a-sale-qty" inputmode="numeric" min="1" value="1">
+                            <input type="number" id="a-sale-qty" inputmode="numeric" min="1" step="1" value="1">
                             <button type="button" class="step-btn" onclick="stepAgentQty(1)">+</button>
                         </div>
                     </div>
                     <div class="field">
                         <label>Total Kitne ka Bika? (₹)</label>
-                        <input type="number" id="a-sale-amt" inputmode="decimal" min="0" placeholder="e.g. 699">
+                        <input type="number" id="a-sale-amt" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 699">
                     </div>
                     <div class="field">
                         <label>Paisa Kaise Mila?</label>
@@ -603,7 +635,7 @@
                     <div class="row2">
                         <div class="field">
                             <label>Amount (₹)</label>
-                            <input type="number" id="a-exp-amt" inputmode="decimal" min="0" placeholder="e.g. 50">
+                            <input type="number" id="a-exp-amt" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 50">
                         </div>
                         <div class="field">
                             <label>Note (Optional)</label>
@@ -665,7 +697,7 @@
     </div>
 
     <!-- MODAL: OWNER VIEW ONE AGENT HISAB -->
-    <div class="modal-bg" id="modal-agent-detail">
+    <div class="modal-bg" id="modal-agent-detail" onclick="if(event.target===this) closeModal('modal-agent-detail')">
         <div class="modal">
             <div class="modal-hdr">
                 <h3 id="md-ag-title" style="color:var(--gold-light); margin:0;">Agent Hisab</h3>
@@ -685,7 +717,7 @@
     </div>
 
     <!-- MODAL: EDIT AGENT -->
-    <div class="modal-bg" id="modal-edit-agent">
+    <div class="modal-bg" id="modal-edit-agent" onclick="if(event.target===this) closeModal('modal-edit-agent')">
         <div class="modal">
             <div class="modal-hdr">
                 <h3 style="color:var(--gold-light); margin:0;">Agent Edit Karein</h3>
@@ -695,13 +727,13 @@
             <div class="field"><label>Naam</label><input type="text" id="ea-name"></div>
             <div class="field"><label>Login ID</label><input type="text" id="ea-user" autocapitalize="none" autocorrect="off"></div>
             <div class="field"><label>Password</label><input type="text" id="ea-pass"></div>
-            <div class="field"><label>Monthly Salary (₹)</label><input type="number" id="ea-sal" inputmode="decimal" min="0"></div>
+            <div class="field"><label>Monthly Salary (₹)</label><input type="number" id="ea-sal" inputmode="decimal" min="0" step="0.01"></div>
             <button class="btn btn-gold btn-full" onclick="saveAgentEdit()">Save Changes</button>
         </div>
     </div>
 
     <!-- MODAL: EDIT PERFUME -->
-    <div class="modal-bg" id="modal-edit-perf">
+    <div class="modal-bg" id="modal-edit-perf" onclick="if(event.target===this) closeModal('modal-edit-perf')">
         <div class="modal">
             <div class="modal-hdr">
                 <h3 style="color:var(--gold-light); margin:0;">Stock / Rate Sudharein</h3>
@@ -709,36 +741,28 @@
             </div>
             <input type="hidden" id="ep-id">
             <div class="field"><label>Perfume Naam</label><input type="text" id="ep-name"></div>
-            <div class="field"><label>Abhi Kitni Bottles Hai</label><input type="number" id="ep-stock" inputmode="numeric" min="0"></div>
+            <div class="field"><label>Abhi Kitni Bottles Hai</label><input type="number" id="ep-stock" inputmode="numeric" min="0" step="1"></div>
             <div class="field"><label>Avg Kharid Rate (₹ / bottle)</label><input type="number" id="ep-cost" inputmode="decimal" min="0" step="0.01"></div>
             <button class="btn btn-gold btn-full" onclick="savePerfumeEdit()">Save Stock</button>
         </div>
     </div>
 
     <script>
-        // ===== OWNER ID & PASSWORD (Upload karne se pehle zaroor badal lein) =====
-        const OWNER_ID = "owner";
-        const OWNER_PASS = "owner123";
+        // ===== GOOGLE SHEET APPS SCRIPT WEB APP URL =====
+        const API_URL = "https://script.google.com/macros/s/AKfycbw5oZq7LmIZtKObPYdlWPg120zWlj4diRw0MD5QkZmBrfzcuCIhLdp8lEtsuj0JvncUpQ/exec";
 
-        const STORAGE_KEY = "hm_hisab_easy_v2";
+        const SESSION_KEY = "hm_hisab_session_v1";
 
-        const DEFAULT_PERFUMES = [
-            { id: "p_gold", name: "Gold Bullion", stock: 0, avgCost: 0 },
-            { id: "p_sea", name: "Deep Sea Velour", stock: 0, avgCost: 0 },
-            { id: "p_forge", name: "Metallic Forge", stock: 0, avgCost: 0 },
-            { id: "p_noir", name: "Instant Noir", stock: 0, avgCost: 0 },
-            { id: "p_grace", name: "Aura of Grace", stock: 0, avgCost: 0 }
-        ];
-
-        let state = loadState();
-        let currentRole = "";      // "owner" | "agent"
-        let currentAgent = null;   // logged-in agent object
+        let state = { perfumes: [], agents: [], purchases: [], sales: [], expenses: [], fixed: [] };
+        let creds = { loginId: "", loginPass: "" };
+        let currentRole = "";
+        let currentAgent = null;
         let ownerPayMode = "Cash";
         let agentPayMode = "Cash";
         let agentExpCat = "Nashta / Pani";
         let detailAgentId = "";
+        let isBusy = false;
 
-        function uid(p) { return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
         function esc(s) {
             return String(s ?? "").replace(/[&<>"']/g, c => ({
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -763,76 +787,146 @@
             el.textContent = msg;
             el.className = isErr ? "show err" : "show";
             clearTimeout(window._tt);
-            window._tt = setTimeout(() => el.className = "", 2400);
+            window._tt = setTimeout(() => el.className = "", 2800);
         }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const p = JSON.parse(raw);
-                    return {
-                        perfumes: Array.isArray(p.perfumes) && p.perfumes.length ? p.perfumes : JSON.parse(JSON.stringify(DEFAULT_PERFUMES)),
-                        agents: Array.isArray(p.agents) ? p.agents : [],
-                        purchases: Array.isArray(p.purchases) ? p.purchases : [],
-                        sales: Array.isArray(p.sales) ? p.sales : [],
-                        expenses: Array.isArray(p.expenses) ? p.expenses : [],
-                        fixed: Array.isArray(p.fixed) ? p.fixed : []
-                    };
-                }
-            } catch (e) {}
-            return {
-                perfumes: JSON.parse(JSON.stringify(DEFAULT_PERFUMES)),
-                agents: [], purchases: [], sales: [], expenses: [], fixed: []
-            };
+        function setLoading(show, text = "Google Sheet sync ho raha hai...") {
+            isBusy = show;
+            document.getElementById("loading-text").textContent = text;
+            document.getElementById("loading-overlay").classList.toggle("show", show);
         }
-        function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
-        // ===== LOGIN / LOGOUT =====
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
         function togglePass(id) {
             const el = document.getElementById(id);
             el.type = el.type === "password" ? "text" : "password";
         }
+        function saveSession() {
+            try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(creds)); } catch (e) {}
+        }
+        function clearSession() {
+            try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        }
 
-        function doLogin() {
-            const idVal = document.getElementById("login-id").value.trim().toLowerCase();
-            const passVal = document.getElementById("login-pass").value;
+        // ===== API CALL (GOOGLE APPS SCRIPT) =====
+        async function apiCall(action, extra = {}, loadingText = "Saving...") {
+            if (isBusy) return null;
+            setLoading(true, loadingText);
+            try {
+                const payload = Object.assign({
+                    action,
+                    loginId: creds.loginId,
+                    loginPass: creds.loginPass
+                }, extra);
+
+                const resp = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload),
+                    redirect: "follow"
+                });
+
+                const raw = await resp.text();
+                let res;
+                try {
+                    res = JSON.parse(raw);
+                } catch (parseErr) {
+                    toast("Server se sahi jawab nahi aaya. Deploy me 'Anyone' check karein.", true);
+                    return null;
+                }
+
+                if (!res.ok) {
+                    toast(res.error || "Kuch dikkat aa gayi!", true);
+                    return res;
+                }
+
+                applyPayload(res);
+                return res;
+            } catch (err) {
+                toast("Internet ya Google Sheet connection error!", true);
+                return null;
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function applyPayload(res) {
+            if (res.data) {
+                state = {
+                    perfumes: Array.isArray(res.data.perfumes) ? res.data.perfumes : [],
+                    agents: Array.isArray(res.data.agents) ? res.data.agents : [],
+                    purchases: Array.isArray(res.data.purchases) ? res.data.purchases : [],
+                    sales: Array.isArray(res.data.sales) ? res.data.sales : [],
+                    expenses: Array.isArray(res.data.expenses) ? res.data.expenses : [],
+                    fixed: Array.isArray(res.data.fixed) ? res.data.fixed : []
+                };
+            }
+            if (res.role) currentRole = res.role;
+            if (res.agent) currentAgent = res.agent;
+        }
+
+        // ===== LOGIN / LOGOUT / REFRESH =====
+        async function doLogin(silentCreds = null) {
+            const idVal = silentCreds ? silentCreds.loginId : document.getElementById("login-id").value.trim();
+            const passVal = silentCreds ? silentCreds.loginPass : document.getElementById("login-pass").value;
             const err = document.getElementById("login-err");
 
-            state = loadState(); // fresh read
+            if (!idVal || !passVal) {
+                err.textContent = "ID aur Password dono daalein!";
+                err.style.display = "block";
+                return;
+            }
 
-            if (idVal === OWNER_ID.toLowerCase() && passVal === OWNER_PASS) {
-                currentRole = "owner";
-                currentAgent = null;
-                err.style.display = "none";
-                document.getElementById("login-screen").classList.add("hidden");
+            creds = { loginId: idVal, loginPass: passVal };
+            const res = await apiCall("login", {}, "Login check ho raha hai...");
+
+            if (!res || !res.ok) {
+                clearSession();
+                if (!silentCreds) {
+                    err.textContent = (res && res.error) ? res.error : "Connection fail hua, dobara try karein.";
+                    err.style.display = "block";
+                }
+                return;
+            }
+
+            err.style.display = "none";
+            saveSession();
+            document.getElementById("login-screen").classList.add("hidden");
+
+            if (currentRole === "owner") {
                 document.getElementById("agent-app").classList.add("hidden");
                 document.getElementById("owner-app").classList.remove("hidden");
                 initOwnerDefaults();
                 switchOwnerTab("hisab");
-                return;
-            }
-
-            const ag = state.agents.find(a => a.active !== false && a.username.toLowerCase() === idVal && a.password === passVal);
-            if (ag) {
-                currentRole = "agent";
-                currentAgent = ag;
-                err.style.display = "none";
-                document.getElementById("login-screen").classList.add("hidden");
+            } else if (currentRole === "agent" && currentAgent) {
                 document.getElementById("owner-app").classList.add("hidden");
                 document.getElementById("agent-app").classList.remove("hidden");
-                document.getElementById("ag-hdr-name").textContent = ag.name;
+                document.getElementById("ag-hdr-name").textContent = currentAgent.name;
                 document.getElementById("a-filter-date").value = getToday();
                 switchAgentTab("entry");
-                return;
             }
+        }
 
-            err.style.display = "block";
+        async function refreshData() {
+            const res = await apiCall("getData", {}, "Google Sheet refresh ho raha hai...");
+            if (res && res.ok) {
+                if (currentRole === "owner") {
+                    renderOwnerAll();
+                    if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
+                } else {
+                    if (currentAgent) document.getElementById("ag-hdr-name").textContent = currentAgent.name;
+                    renderAgentAll();
+                }
+                toast("Sheet se data refresh hua ✅");
+            } else if (res && !res.ok) {
+                logout();
+            }
         }
 
         function logout() {
+            clearSession();
+            creds = { loginId: "", loginPass: "" };
             currentRole = "";
             currentAgent = null;
+            state = { perfumes: [], agents: [], purchases: [], sales: [], expenses: [], fixed: [] };
             document.getElementById("login-pass").value = "";
             document.getElementById("owner-app").classList.add("hidden");
             document.getElementById("agent-app").classList.add("hidden");
@@ -841,8 +935,6 @@
             closeModal("modal-edit-agent");
             closeModal("modal-edit-perf");
         }
-
-        function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
         // ===== COMMON HELPERS =====
         function getMonthlyFixedTotal() {
@@ -860,25 +952,6 @@
                 document.querySelectorAll("#a-pay-pills .pay-pill").forEach(b => b.classList.remove("active"));
             }
             btn.classList.add("active");
-        }
-
-        function recordSale(agentId, agentName, perfumeId, qty, totalSale, paymentMode, note, date) {
-            const p = state.perfumes.find(x => x.id === perfumeId);
-            if (!p) { toast("Perfume chunein!", true); return false; }
-            if (isNaN(qty) || qty < 1) { toast("Kam se kam 1 bottle daalein!", true); return false; }
-            if (qty > p.stock) { toast(`${p.name} ki sirf ${p.stock} bottles bachi hain!`, true); return false; }
-            if (isNaN(totalSale) || totalSale < 0) { toast("Sahi ₹ amount daalein!", true); return false; }
-
-            const costAtSale = Number(p.avgCost) || 0;
-            p.stock -= qty;
-            state.sales.unshift({
-                id: uid("s"), date, agentId, agentName,
-                perfumeId: p.id, perfumeName: p.name,
-                qty, totalSale, costAtSale, cogs: qty * costAtSale,
-                paymentMode, note: note || ""
-            });
-            saveState();
-            return p;
         }
 
         // ===== OWNER FUNCTIONS =====
@@ -930,10 +1003,10 @@
             // Day
             const ds = state.sales.filter(s => s.date === selDate);
             const de = state.expenses.filter(e => e.date === selDate);
-            const dRev = ds.reduce((a, b) => a + b.totalSale, 0);
-            const dQty = ds.reduce((a, b) => a + b.qty, 0);
-            const dCogs = ds.reduce((a, b) => a + b.cogs, 0);
-            const dExp = de.reduce((a, b) => a + b.amount, 0);
+            const dRev = ds.reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const dQty = ds.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+            const dCogs = ds.reduce((a, b) => a + (Number(b.cogs) || 0), 0);
+            const dExp = de.reduce((a, b) => a + (Number(b.amount) || 0), 0);
             const dNet = (dRev - dCogs) - dExp - dFixed;
 
             document.getElementById("o-d-sales").textContent = rs(dRev);
@@ -948,12 +1021,12 @@
             document.getElementById("o-d-net").textContent = rs(dNet);
 
             // Month
-            const ms = state.sales.filter(s => s.date.startsWith(selMonth));
-            const me = state.expenses.filter(e => e.date.startsWith(selMonth));
-            const mRev = ms.reduce((a, b) => a + b.totalSale, 0);
-            const mQty = ms.reduce((a, b) => a + b.qty, 0);
-            const mCogs = ms.reduce((a, b) => a + b.cogs, 0);
-            const mExp = me.reduce((a, b) => a + b.amount, 0);
+            const ms = state.sales.filter(s => String(s.date).startsWith(selMonth));
+            const me = state.expenses.filter(e => String(e.date).startsWith(selMonth));
+            const mRev = ms.reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const mQty = ms.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+            const mCogs = ms.reduce((a, b) => a + (Number(b.cogs) || 0), 0);
+            const mExp = me.reduce((a, b) => a + (Number(b.amount) || 0), 0);
             const mNet = (mRev - mCogs) - mExp - fixedMonthly;
 
             document.getElementById("o-m-title").textContent = `📆 ${selMonth} Total`;
@@ -962,9 +1035,9 @@
             document.getElementById("o-m-cogs").textContent = rs(mCogs);
             document.getElementById("o-m-exp").textContent = rs(mExp);
             document.getElementById("o-m-fixed").textContent = rs(fixedMonthly);
-            document.getElementById("o-m-cash").textContent = rs(ms.filter(x => x.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0));
-            document.getElementById("o-m-upi").textContent = rs(ms.filter(x => x.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0));
-            document.getElementById("o-m-cod").textContent = rs(ms.filter(x => x.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0));
+            document.getElementById("o-m-cash").textContent = rs(ms.filter(x => x.paymentMode === "Cash").reduce((a, b) => a + (Number(b.totalSale) || 0), 0));
+            document.getElementById("o-m-upi").textContent = rs(ms.filter(x => x.paymentMode === "UPI").reduce((a, b) => a + (Number(b.totalSale) || 0), 0));
+            document.getElementById("o-m-cod").textContent = rs(ms.filter(x => x.paymentMode === "COD").reduce((a, b) => a + (Number(b.totalSale) || 0), 0));
 
             const mb = document.getElementById("o-m-net-box");
             mb.className = "net-box " + (mNet >= 0 ? "net-profit" : "net-loss");
@@ -988,11 +1061,11 @@
             ids.forEach((name, aid) => {
                 const as = ds.filter(s => s.agentId === aid);
                 const ae = de.filter(e => e.agentId === aid);
-                const qty = as.reduce((a, b) => a + b.qty, 0);
-                const rev = as.reduce((a, b) => a + b.totalSale, 0);
-                const cash = as.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
-                const upi = as.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
-                const exp = ae.reduce((a, b) => a + b.amount, 0);
+                const qty = as.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+                const rev = as.reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+                const cash = as.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+                const upi = as.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+                const exp = ae.reduce((a, b) => a + (Number(b.amount) || 0), 0);
                 const hand = cash - exp;
                 html += `
                     <div class="item-card" style="cursor:pointer;" onclick="openAgentDetail('${esc(aid)}', '${esc(selDate)}')">
@@ -1042,7 +1115,7 @@
                 purList.innerHTML = `<div class="empty">Abhi koi stock entry nahi hui hai.</div>`;
                 return;
             }
-            purList.innerHTML = state.purchases.slice(0, 20).map(pur => `
+            purList.innerHTML = state.purchases.slice(0, 25).map(pur => `
                 <div class="item-card">
                     <div class="item-top">
                         <div>
@@ -1055,56 +1128,44 @@
             `).join("");
         }
 
-        function addStock() {
+        async function addStock() {
             if (currentRole !== "owner") return;
             const date = document.getElementById("pur-date").value || getToday();
-            const pid = document.getElementById("pur-perfume").value;
-            const qty = parseInt(document.getElementById("pur-qty").value, 10);
-            const cost = parseFloat(document.getElementById("pur-cost").value);
-            const p = state.perfumes.find(x => x.id === pid);
-            if (!p || isNaN(qty) || qty < 1 || isNaN(cost) || cost < 0) return toast("Sahi bottle aur rate daalein!", true);
-
-            const oldVal = p.stock * p.avgCost;
-            p.stock += qty;
-            p.avgCost = (oldVal + qty * cost) / p.stock;
-            state.purchases.unshift({ id: uid("pur"), date, perfumeId: p.id, perfumeName: p.name, qty, costPerUnit: cost, totalCost: qty * cost });
-            saveState();
-            document.getElementById("pur-qty").value = "";
-            document.getElementById("pur-cost").value = "";
-            renderOwnerAll();
-            toast(`${p.name} +${qty} stock add hua ✅`);
-        }
-
-        function deletePurchase(id) {
-            if (currentRole !== "owner") return;
-            const idx = state.purchases.findIndex(x => x.id === id);
-            if (idx === -1) return;
-            const pur = state.purchases[idx];
-            const p = state.perfumes.find(x => x.id === pur.perfumeId);
-            if (p && p.stock < pur.qty) return toast("Kuch bottles bik chuki hain, delete nahi ho sakta!", true);
-            if (!confirm("Ye stock entry delete karein?")) return;
-            if (p) {
-                const remQty = p.stock - pur.qty;
-                const remVal = Math.max(0, p.stock * p.avgCost - pur.totalCost);
-                p.stock = remQty;
-                p.avgCost = remQty > 0 ? remVal / remQty : 0;
+            const perfumeId = document.getElementById("pur-perfume").value;
+            const qty = Number(document.getElementById("pur-qty").value);
+            const rawCost = document.getElementById("pur-cost").value;
+            const cost = Number(rawCost);
+            if (!perfumeId || !Number.isInteger(qty) || qty < 1 || rawCost === "" || isNaN(cost) || cost < 0) {
+                return toast("Sahi bottle (poori ginti) aur rate daalein!", true);
             }
-            state.purchases.splice(idx, 1);
-            saveState();
-            renderOwnerAll();
-            toast("Stock entry delete hui");
+            const res = await apiCall("addStock", { date, perfumeId, qty, cost }, "Stock save ho raha hai...");
+            if (res && res.ok) {
+                document.getElementById("pur-qty").value = "";
+                document.getElementById("pur-cost").value = "";
+                renderOwnerAll();
+                toast(res.message || "Stock add ho gaya ✅");
+            }
         }
 
-        function addPerfume() {
+        async function deletePurchase(id) {
+            if (currentRole !== "owner" || !confirm("Ye stock entry delete karein?")) return;
+            const res = await apiCall("deletePurchase", { id }, "Stock entry hat rahi hai...");
+            if (res && res.ok) {
+                renderOwnerAll();
+                toast(res.message || "Stock entry delete hui");
+            }
+        }
+
+        async function addPerfume() {
             if (currentRole !== "owner") return;
             const name = document.getElementById("new-perf-name").value.trim();
             if (!name) return toast("Perfume ka naam likhein!", true);
-            if (state.perfumes.some(p => p.name.toLowerCase() === name.toLowerCase())) return toast("Ye perfume pehle se hai!", true);
-            state.perfumes.push({ id: uid("p"), name, stock: 0, avgCost: 0 });
-            saveState();
-            document.getElementById("new-perf-name").value = "";
-            renderOwnerAll();
-            toast("Naya perfume add hua ✅");
+            const res = await apiCall("addPerfume", { name }, "Perfume add ho raha hai...");
+            if (res && res.ok) {
+                document.getElementById("new-perf-name").value = "";
+                renderOwnerAll();
+                toast(res.message || "Naya perfume add hua ✅");
+            }
         }
 
         function openPerfumeModal(id) {
@@ -1113,60 +1174,66 @@
             document.getElementById("ep-id").value = p.id;
             document.getElementById("ep-name").value = p.name;
             document.getElementById("ep-stock").value = p.stock;
-            document.getElementById("ep-cost").value = Number((p.avgCost || 0).toFixed(2));
+            document.getElementById("ep-cost").value = Number((Number(p.avgCost) || 0).toFixed(2));
             document.getElementById("modal-edit-perf").style.display = "flex";
         }
 
-        function savePerfumeEdit() {
+        async function savePerfumeEdit() {
             if (currentRole !== "owner") return;
-            const p = state.perfumes.find(x => x.id === document.getElementById("ep-id").value);
-            if (!p) return;
+            const id = document.getElementById("ep-id").value;
             const name = document.getElementById("ep-name").value.trim();
-            const stock = parseInt(document.getElementById("ep-stock").value, 10);
-            const cost = parseFloat(document.getElementById("ep-cost").value);
-            if (!name || isNaN(stock) || stock < 0 || isNaN(cost) || cost < 0) return toast("Sahi detail daalein!", true);
-            p.name = name; p.stock = stock; p.avgCost = cost;
-            saveState();
-            closeModal("modal-edit-perf");
-            renderOwnerAll();
-            toast("Stock update hua ✅");
+            const stock = Number(document.getElementById("ep-stock").value);
+            const rawCost = document.getElementById("ep-cost").value;
+            const avgCost = Number(rawCost);
+            if (!name || !Number.isInteger(stock) || stock < 0 || rawCost === "" || isNaN(avgCost) || avgCost < 0) {
+                return toast("Sahi detail daalein!", true);
+            }
+            const res = await apiCall("editPerfume", { id, name, stock, avgCost }, "Stock update ho raha hai...");
+            if (res && res.ok) {
+                closeModal("modal-edit-perf");
+                renderOwnerAll();
+                toast(res.message || "Stock update hua ✅");
+            }
         }
 
-        function addOwnerSale() {
+        async function addOwnerSale() {
             if (currentRole !== "owner") return;
             const date = document.getElementById("o-sale-date").value || getToday();
-            const pid = document.getElementById("o-sale-perfume").value;
-            const qty = parseInt(document.getElementById("o-sale-qty").value, 10);
-            const amt = parseFloat(document.getElementById("o-sale-amt").value);
-            const p = recordSale("owner", "Owner (Direct)", pid, qty, amt, ownerPayMode, "Owner direct", date);
-            if (!p) return;
-            document.getElementById("o-sale-qty").value = "1";
-            document.getElementById("o-sale-amt").value = "";
-            renderOwnerAll();
-            toast(`Sale save! ${p.name} ab ${p.stock} bachi`);
+            const perfumeId = document.getElementById("o-sale-perfume").value;
+            const qty = Number(document.getElementById("o-sale-qty").value);
+            const rawAmt = document.getElementById("o-sale-amt").value;
+            const totalSale = Number(rawAmt);
+            if (!perfumeId || !Number.isInteger(qty) || qty < 1 || rawAmt === "" || isNaN(totalSale) || totalSale < 0) {
+                return toast("Sahi perfume, quantity aur ₹ amount daalein!", true);
+            }
+            const res = await apiCall("addSale", {
+                date, perfumeId, qty, totalSale, paymentMode: ownerPayMode, note: "Owner direct"
+            }, "Sale save ho rahi hai...");
+            if (res && res.ok) {
+                document.getElementById("o-sale-qty").value = "1";
+                document.getElementById("o-sale-amt").value = "";
+                renderOwnerAll();
+                toast(res.message || "Owner sale save ✅");
+            }
         }
 
         // ===== OWNER AGENTS =====
-        function addAgent() {
+        async function addAgent() {
             if (currentRole !== "owner") return;
             const name = document.getElementById("ag-name").value.trim();
             const username = document.getElementById("ag-user").value.trim().toLowerCase();
             const password = document.getElementById("ag-pass").value;
-            const salary = parseFloat(document.getElementById("ag-sal").value) || 0;
-
+            const salary = Number(document.getElementById("ag-sal").value) || 0;
             if (!name || !username || !password) return toast("Naam, ID aur Password zaroori hai!", true);
-            if (username === OWNER_ID.toLowerCase()) return toast("Ye ID Owner ka hai, dusra rakhein!", true);
-            if (state.agents.some(a => a.active !== false && a.username.toLowerCase() === username)) {
-                return toast("Ye Login ID pehle se bana hai!", true);
+            const res = await apiCall("addAgent", { name, username, password, salary }, "Agent add ho raha hai...");
+            if (res && res.ok) {
+                document.getElementById("ag-name").value = "";
+                document.getElementById("ag-user").value = "";
+                document.getElementById("ag-pass").value = "";
+                document.getElementById("ag-sal").value = "";
+                renderOwnerAll();
+                toast(res.message || "Agent add ho gaya ✅");
             }
-            state.agents.push({ id: uid("ag"), name, username, password, salary, active: true });
-            saveState();
-            document.getElementById("ag-name").value = "";
-            document.getElementById("ag-user").value = "";
-            document.getElementById("ag-pass").value = "";
-            document.getElementById("ag-sal").value = "";
-            renderOwnerAll();
-            toast(`${name} add ho gaya ✅`);
         }
 
         function renderOwnerAgents() {
@@ -1179,7 +1246,7 @@
             const today = getToday();
             box.innerHTML = active.map(a => {
                 const ts = state.sales.filter(s => s.agentId === a.id && s.date === today);
-                const qty = ts.reduce((x, y) => x + y.qty, 0);
+                const qty = ts.reduce((x, y) => x + (Number(y.qty) || 0), 0);
                 return `
                     <div class="item-card">
                         <div class="item-top">
@@ -1212,57 +1279,55 @@
             document.getElementById("modal-edit-agent").style.display = "flex";
         }
 
-        function saveAgentEdit() {
+        async function saveAgentEdit() {
             if (currentRole !== "owner") return;
             const id = document.getElementById("ea-id").value;
-            const a = state.agents.find(x => x.id === id);
-            if (!a) return;
             const name = document.getElementById("ea-name").value.trim();
             const username = document.getElementById("ea-user").value.trim().toLowerCase();
             const password = document.getElementById("ea-pass").value;
-            const salary = parseFloat(document.getElementById("ea-sal").value) || 0;
+            const salary = Number(document.getElementById("ea-sal").value) || 0;
             if (!name || !username || !password) return toast("Naam, ID, Password zaroori!", true);
-            if (username === OWNER_ID.toLowerCase()) return toast("Ye ID Owner ka hai!", true);
-            if (state.agents.some(x => x.id !== id && x.active !== false && x.username.toLowerCase() === username)) {
-                return toast("Ye ID kisi aur agent ke paas hai!", true);
+            const res = await apiCall("editAgent", { id, name, username, password, salary }, "Agent update ho raha hai...");
+            if (res && res.ok) {
+                closeModal("modal-edit-agent");
+                renderOwnerAll();
+                toast(res.message || "Agent update hua ✅");
             }
-            a.name = name; a.username = username; a.password = password; a.salary = salary;
-            saveState();
-            closeModal("modal-edit-agent");
-            renderOwnerAll();
-            toast("Agent update hua ✅");
         }
 
-        function deleteAgent(id) {
+        async function deleteAgent(id) {
             if (currentRole !== "owner") return;
             const a = state.agents.find(x => x.id === id);
-            if (!a) return;
-            if (!confirm(`${a.name} ko hatayein? (Iska purana hisab safe rahega, par ye login nahi kar payega.)`)) return;
-            a.active = false;
-            saveState();
-            renderOwnerAll();
-            toast("Agent hata diya gaya");
+            if (!a || !confirm(`${a.name} ko hatayein? (Iska purana hisab safe rahega, par ye login nahi kar payega.)`)) return;
+            const res = await apiCall("deleteAgent", { id }, "Agent hata rahe hain...");
+            if (res && res.ok) {
+                renderOwnerAll();
+                toast(res.message || "Agent hata diya gaya");
+            }
         }
 
         // ===== OWNER KHARCHA & FIXED =====
-        function addFixed() {
+        async function addFixed() {
             if (currentRole !== "owner") return;
             const title = document.getElementById("fix-title").value.trim();
-            const amt = parseFloat(document.getElementById("fix-amt").value);
-            if (!title || isNaN(amt) || amt <= 0) return toast("Sahi naam aur amount daalein!", true);
-            state.fixed.push({ id: uid("fix"), title, monthlyAmount: amt });
-            saveState();
-            document.getElementById("fix-title").value = "";
-            document.getElementById("fix-amt").value = "";
-            renderOwnerAll();
-            toast("Fixed kharcha add hua ✅");
+            const monthlyAmount = Number(document.getElementById("fix-amt").value);
+            if (!title || isNaN(monthlyAmount) || monthlyAmount <= 0) return toast("Sahi naam aur amount daalein!", true);
+            const res = await apiCall("addFixed", { title, monthlyAmount }, "Fixed kharcha save ho raha hai...");
+            if (res && res.ok) {
+                document.getElementById("fix-title").value = "";
+                document.getElementById("fix-amt").value = "";
+                renderOwnerAll();
+                toast(res.message || "Fixed kharcha add hua ✅");
+            }
         }
 
-        function deleteFixed(id) {
+        async function deleteFixed(id) {
             if (currentRole !== "owner" || !confirm("Ye fixed kharcha hatayein?")) return;
-            state.fixed = state.fixed.filter(x => x.id !== id);
-            saveState();
-            renderOwnerAll();
+            const res = await apiCall("deleteFixed", { id }, "Hat raha hai...");
+            if (res && res.ok) {
+                renderOwnerAll();
+                toast(res.message || "Fixed kharcha hataya gaya");
+            }
         }
 
         function renderOwnerFixed() {
@@ -1291,48 +1356,49 @@
             box.innerHTML = html || `<div class="empty">Abhi koi kiraya, light bill ya salary nahi hai.</div>`;
         }
 
-        function addOwnerExpense() {
+        async function addOwnerExpense() {
             if (currentRole !== "owner") return;
             const date = document.getElementById("o-exp-date").value || getToday();
-            const amt = parseFloat(document.getElementById("o-exp-amt").value);
-            const cat = document.getElementById("o-exp-cat").value;
+            const amount = Number(document.getElementById("o-exp-amt").value);
+            const category = document.getElementById("o-exp-cat").value;
             const note = document.getElementById("o-exp-note").value.trim();
-            if (isNaN(amt) || amt <= 0) return toast("Sahi ₹ amount daalein!", true);
-            state.expenses.unshift({ id: uid("e"), date, agentId: "owner", agentName: "Owner", category: cat, amount: amt, note });
-            saveState();
-            document.getElementById("o-exp-amt").value = "";
-            document.getElementById("o-exp-note").value = "";
-            renderOwnerAll();
-            toast("Kharcha save hua ✅");
+            if (isNaN(amount) || amount <= 0) return toast("Sahi ₹ amount daalein!", true);
+            const res = await apiCall("addExpense", { date, category, amount, note }, "Kharcha save ho raha hai...");
+            if (res && res.ok) {
+                document.getElementById("o-exp-amt").value = "";
+                document.getElementById("o-exp-note").value = "";
+                renderOwnerAll();
+                toast(res.message || "Kharcha save hua ✅");
+            }
         }
 
-        function deleteExpense(id) {
+        async function deleteExpense(id) {
             if (currentRole !== "owner" || !confirm("Ye kharcha delete karein?")) return;
-            state.expenses = state.expenses.filter(x => x.id !== id);
-            saveState();
-            renderOwnerAll();
-            if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
-            toast("Kharcha delete hua");
+            const res = await apiCall("deleteExpense", { id }, "Kharcha delete ho raha hai...");
+            if (res && res.ok) {
+                renderOwnerAll();
+                if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
+                toast(res.message || "Kharcha delete hua");
+            }
         }
 
-        function deleteSale(id) {
+        async function deleteSale(id) {
             if (currentRole !== "owner") return;
-            const idx = state.sales.findIndex(x => x.id === id);
-            if (idx === -1) return;
-            const s = state.sales[idx];
-            if (!confirm(`${s.perfumeName} (${s.qty} pc) delete karein? Stock wapas jud jayega.`)) return;
-            const p = state.perfumes.find(x => x.id === s.perfumeId);
-            if (p) p.stock += s.qty;
-            state.sales.splice(idx, 1);
-            saveState();
-            renderOwnerAll();
-            if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
-            toast("Sale delete hui, stock wapas jud gaya");
+            const s = state.sales.find(x => x.id === id);
+            if (!s || !confirm(`${s.perfumeName} (${s.qty} pc) delete karein? Stock wapas jud jayega.`)) return;
+            const res = await apiCall("deleteSale", { id }, "Sale delete ho rahi hai...");
+            if (res && res.ok) {
+                renderOwnerAll();
+                if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
+                toast(res.message || "Sale delete hui, stock wapas jud gaya");
+            }
         }
 
         function renderOwnerExpenses() {
             const fd = document.getElementById("o-exp-filter").value;
             const list = fd ? state.expenses.filter(e => e.date === fd) : state.expenses;
+            const total = list.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+            document.getElementById("o-exp-total-lbl").textContent = rs(total);
             const box = document.getElementById("o-exp-list");
             if (!list.length) { box.innerHTML = `<div class="empty">Koi kharcha entry nahi hai.</div>`; return; }
             box.innerHTML = list.map(e => `
@@ -1364,13 +1430,13 @@
             const fd = document.getElementById("md-ag-date").value;
             const sales = state.sales.filter(s => s.agentId === detailAgentId && (!fd || s.date === fd));
             const exps = state.expenses.filter(e => e.agentId === detailAgentId && (!fd || e.date === fd));
-            const rev = sales.reduce((a, b) => a + b.totalSale, 0);
-            const qty = sales.reduce((a, b) => a + b.qty, 0);
-            const cash = sales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
-            const upi = sales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
-            const cod = sales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0);
-            const exp = exps.reduce((a, b) => a + b.amount, 0);
-            const prof = sales.reduce((a, b) => a + (b.totalSale - b.cogs), 0);
+            const rev = sales.reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const qty = sales.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+            const cash = sales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const upi = sales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const cod = sales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const exp = exps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+            const prof = sales.reduce((a, b) => a + ((Number(b.totalSale) || 0) - (Number(b.cogs) || 0)), 0);
 
             document.getElementById("md-ag-summary").innerHTML = `
                 <div class="kpi-grid">
@@ -1385,7 +1451,7 @@
                     <div class="item-top">
                         <div>
                             <b>${esc(s.perfumeName)}</b> × ${s.qty} — <span class="txt-green">${rs(s.totalSale)}</span>
-                            <div class="item-meta">${esc(s.date)} | ${esc(s.paymentMode)} | Profit: ${rs(s.totalSale - s.cogs)}${s.note ? " | " + esc(s.note) : ""}</div>
+                            <div class="item-meta">${esc(s.date)} | ${esc(s.paymentMode)} | Profit: ${rs((Number(s.totalSale) || 0) - (Number(s.cogs) || 0))}${s.note ? " | " + esc(s.note) : ""}</div>
                         </div>
                         <button class="btn btn-red btn-sm" onclick="deleteSale('${esc(s.id)}')">✕</button>
                     </div>
@@ -1404,7 +1470,7 @@
             `).join("") : `<div class="empty">Koi kharcha nahi mila.</div>`;
         }
 
-        // ===== AGENT FUNCTIONS (STRICTLY ISOLATED TO currentAgent.id) =====
+        // ===== AGENT FUNCTIONS =====
         function switchAgentTab(tab) {
             if (currentRole !== "agent" || !currentAgent) return;
             document.getElementById("a-tab-entry").classList.toggle("hidden", tab !== "entry");
@@ -1416,7 +1482,7 @@
 
         function stepAgentQty(delta) {
             const el = document.getElementById("a-sale-qty");
-            let v = (parseInt(el.value, 10) || 1) + delta;
+            let v = Math.floor(Number(el.value) || 1) + delta;
             if (v < 1) v = 1;
             el.value = v;
         }
@@ -1429,25 +1495,22 @@
 
         function renderAgentAll() {
             if (currentRole !== "agent" || !currentAgent) return;
-            state = loadState();
             const sel = document.getElementById("a-sale-perfume");
             const prev = sel.value;
             sel.innerHTML = state.perfumes.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${p.stock} bachi)</option>`).join("");
             if (prev && state.perfumes.some(p => p.id === prev)) sel.value = prev;
             updateAgentAvail();
 
-            // Stock pills (ONLY count, NO cost price)
             document.getElementById("a-stock-pills").innerHTML = state.perfumes.map(p =>
                 `<div class="sp ${p.stock <= 5 ? 'low' : ''}">${esc(p.name)}: <b>${p.stock}</b></div>`
             ).join("");
 
-            // Today's stats strictly for currentAgent
             const today = getToday();
-            const ts = state.sales.filter(s => s.agentId === currentAgent.id && s.date === today);
-            const te = state.expenses.filter(e => e.agentId === currentAgent.id && e.date === today);
-            document.getElementById("a-top-sales").textContent = rs(ts.reduce((a, b) => a + b.totalSale, 0));
-            document.getElementById("a-top-qty").textContent = ts.reduce((a, b) => a + b.qty, 0);
-            document.getElementById("a-top-exp").textContent = rs(te.reduce((a, b) => a + b.amount, 0));
+            const ts = state.sales.filter(s => s.date === today);
+            const te = state.expenses.filter(e => e.date === today);
+            document.getElementById("a-top-sales").textContent = rs(ts.reduce((a, b) => a + (Number(b.totalSale) || 0), 0));
+            document.getElementById("a-top-qty").textContent = ts.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+            document.getElementById("a-top-exp").textContent = rs(te.reduce((a, b) => a + (Number(b.amount) || 0), 0));
 
             renderAgentHisab();
         }
@@ -1461,50 +1524,56 @@
                 : `<b class="txt-red">Abhi stock khatam hai (0)</b>`;
         }
 
-        function addAgentSale() {
+        async function addAgentSale() {
             if (currentRole !== "agent" || !currentAgent) return;
-            const pid = document.getElementById("a-sale-perfume").value;
-            const qty = parseInt(document.getElementById("a-sale-qty").value, 10);
-            const amt = parseFloat(document.getElementById("a-sale-amt").value);
+            const perfumeId = document.getElementById("a-sale-perfume").value;
+            const qty = Number(document.getElementById("a-sale-qty").value);
+            const rawAmt = document.getElementById("a-sale-amt").value;
+            const totalSale = Number(rawAmt);
             const note = document.getElementById("a-sale-note").value.trim();
 
-            const p = recordSale(currentAgent.id, currentAgent.name, pid, qty, amt, agentPayMode, note, getToday());
-            if (!p) return;
-            document.getElementById("a-sale-qty").value = "1";
-            document.getElementById("a-sale-amt").value = "";
-            document.getElementById("a-sale-note").value = "";
-            renderAgentAll();
-            toast(`Sale save ✅ (${p.name} ab ${p.stock} bachi)`);
+            if (!perfumeId || !Number.isInteger(qty) || qty < 1 || rawAmt === "" || isNaN(totalSale) || totalSale < 0) {
+                return toast("Sahi perfume, quantity aur ₹ amount daalein!", true);
+            }
+            const res = await apiCall("addSale", {
+                date: getToday(), perfumeId, qty, totalSale, paymentMode: agentPayMode, note
+            }, "Sale save ho rahi hai...");
+            if (res && res.ok) {
+                document.getElementById("a-sale-qty").value = "1";
+                document.getElementById("a-sale-amt").value = "";
+                document.getElementById("a-sale-note").value = "";
+                renderAgentAll();
+                toast(res.message || "Sale save ho gayi ✅");
+            }
         }
 
-        function addAgentExpense() {
+        async function addAgentExpense() {
             if (currentRole !== "agent" || !currentAgent) return;
-            const amt = parseFloat(document.getElementById("a-exp-amt").value);
+            const amount = Number(document.getElementById("a-exp-amt").value);
             const note = document.getElementById("a-exp-note").value.trim();
-            if (isNaN(amt) || amt <= 0) return toast("Sahi ₹ amount daalein!", true);
-            state.expenses.unshift({
-                id: uid("e"), date: getToday(),
-                agentId: currentAgent.id, agentName: currentAgent.name,
-                category: agentExpCat, amount: amt, note
-            });
-            saveState();
-            document.getElementById("a-exp-amt").value = "";
-            document.getElementById("a-exp-note").value = "";
-            renderAgentAll();
-            toast("Kharcha save ho gaya ✅");
+            if (isNaN(amount) || amount <= 0) return toast("Sahi ₹ amount daalein!", true);
+            const res = await apiCall("addExpense", {
+                date: getToday(), category: agentExpCat, amount, note
+            }, "Kharcha save ho raha hai...");
+            if (res && res.ok) {
+                document.getElementById("a-exp-amt").value = "";
+                document.getElementById("a-exp-note").value = "";
+                renderAgentAll();
+                toast(res.message || "Kharcha save ho gaya ✅");
+            }
         }
 
         function renderAgentHisab() {
             if (currentRole !== "agent" || !currentAgent) return;
             const fd = document.getElementById("a-filter-date").value;
-            const sales = state.sales.filter(s => s.agentId === currentAgent.id && (!fd || s.date === fd));
-            const exps = state.expenses.filter(e => e.agentId === currentAgent.id && (!fd || e.date === fd));
-            const rev = sales.reduce((a, b) => a + b.totalSale, 0);
-            const qty = sales.reduce((a, b) => a + b.qty, 0);
-            const cash = sales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
-            const upi = sales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
-            const cod = sales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0);
-            const exp = exps.reduce((a, b) => a + b.amount, 0);
+            const sales = state.sales.filter(s => !fd || s.date === fd);
+            const exps = state.expenses.filter(e => !fd || e.date === fd);
+            const rev = sales.reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const qty = sales.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+            const cash = sales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const upi = sales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const cod = sales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + (Number(b.totalSale) || 0), 0);
+            const exp = exps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
 
             document.getElementById("a-sum-sales").textContent = rs(rev);
             document.getElementById("a-sum-qty").textContent = qty;
@@ -1540,7 +1609,7 @@
             `).join("") : `<div class="empty">Abhi koi kharcha entry nahi hai.</div>`;
         }
 
-        // ===== EXPORT / BACKUP (OWNER ONLY) =====
+        // ===== EXPORT / BACKUP / RESET (OWNER ONLY) =====
         function csvCell(v) { return `"${String(v ?? "").replace(/"/g, '""')}"`; }
         function download(name, content, type) {
             const blob = new Blob([content], { type });
@@ -1555,10 +1624,23 @@
             if (currentRole !== "owner") return;
             let csv = "\uFEFFDate,Agent,Perfume,Qty,TotalSale,Cost,Profit,Mode,Note\n";
             state.sales.forEach(s => {
-                csv += [s.date, s.agentName, s.perfumeName, s.qty, s.totalSale.toFixed(2),
-                    s.cogs.toFixed(2), (s.totalSale - s.cogs).toFixed(2), s.paymentMode, s.note].map(csvCell).join(",") + "\n";
+                const sale = Number(s.totalSale) || 0;
+                const cogs = Number(s.cogs) || 0;
+                csv += [s.date, s.agentName, s.perfumeName, s.qty, sale.toFixed(2),
+                    cogs.toFixed(2), (sale - cogs).toFixed(2), s.paymentMode, s.note].map(csvCell).join(",") + "\n";
             });
             download(`HM_Sales_${getToday()}.csv`, csv, "text/csv;charset=utf-8;");
+        }
+
+        function exportStockCSV() {
+            if (currentRole !== "owner") return;
+            let csv = "\uFEFFPerfume,RemainingStock,AvgCost,TotalStockValue\n";
+            state.perfumes.forEach(p => {
+                const st = Number(p.stock) || 0;
+                const avg = Number(p.avgCost) || 0;
+                csv += [p.name, st, avg.toFixed(2), (st * avg).toFixed(2)].map(csvCell).join(",") + "\n";
+            });
+            download(`HM_Stock_${getToday()}.csv`, csv, "text/csv;charset=utf-8;");
         }
 
         function exportJSON() {
@@ -1566,43 +1648,30 @@
             download(`HM_Hisab_Backup_${getToday()}.json`, JSON.stringify(state, null, 2), "application/json");
         }
 
-        function importJSON(ev) {
+        async function resetAll() {
             if (currentRole !== "owner") return;
-            const file = ev.target.files[0];
-            if (!file) return;
-            const r = new FileReader();
-            r.onload = function(e) {
-                try {
-                    const p = JSON.parse(e.target.result);
-                    if (!Array.isArray(p.perfumes)) return toast("Galat backup file!", true);
-                    if (!confirm("Abhi ka data backup se replace hoga. Pakka karein?")) return;
-                    state = {
-                        perfumes: p.perfumes,
-                        agents: Array.isArray(p.agents) ? p.agents : [],
-                        purchases: Array.isArray(p.purchases) ? p.purchases : [],
-                        sales: Array.isArray(p.sales) ? p.sales : [],
-                        expenses: Array.isArray(p.expenses) ? p.expenses : [],
-                        fixed: Array.isArray(p.fixed) ? p.fixed : []
-                    };
-                    saveState();
-                    renderOwnerAll();
-                    toast("Backup restore hua ✅");
-                } catch (err) { toast("File read nahi hui!", true); }
-            };
-            r.readAsText(file);
-            ev.target.value = "";
+            const confirmPass = prompt("Google Sheet ka saara data reset karne ke liye Owner Password daalein:");
+            if (confirmPass === null || confirmPass === "") return;
+            if (!confirm("Pakka saara stock, sales, kharche aur agents delete karne hain?")) return;
+            const res = await apiCall("resetAll", { confirmPass }, "Sheet reset ho rahi hai...");
+            if (res && res.ok) {
+                renderOwnerAll();
+                toast(res.message || "Saara data reset ho gaya");
+            }
         }
 
-        function resetAll() {
-            if (currentRole !== "owner") return;
-            const pw = prompt("Reset karne ke liye Owner Password daalein:");
-            if (pw !== OWNER_PASS) return toast("Galat Password!", true);
-            if (!confirm("Saara data, agents aur stock clear karein?")) return;
-            localStorage.removeItem(STORAGE_KEY);
-            state = loadState();
-            renderOwnerAll();
-            toast("Saara data reset ho gaya");
-        }
+        // ===== AUTO-RESUME SESSION ON REFRESH =====
+        (function initSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_KEY);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (saved && saved.loginId && saved.loginPass) {
+                        doLogin(saved);
+                    }
+                }
+            } catch (e) {}
+        })();
     </script>
 </body>
 </html>
