@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HM Herbalmool | Stock & Daily Hisab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>HM Herbalmool | Easy Hisab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #070707;
-            --card: #131313;
-            --card-2: #1b1b1b;
-            --border: rgba(212, 175, 55, 0.28);
+            --card: #141414;
+            --card-2: #1c1c1c;
+            --border: rgba(212, 175, 55, 0.3);
             --gold: #d4af37;
             --gold-light: #f6e27a;
             --gold-grad: linear-gradient(135deg, #aa771c 0%, #d4af37 45%, #f6e27a 75%, #aa771c 100%);
@@ -20,1496 +20,1588 @@
             --green-bg: rgba(34, 197, 94, 0.14);
             --red: #ef4444;
             --red-bg: rgba(239, 68, 68, 0.14);
-            --blue: #38bdf8;
         }
 
-        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
         h1, h2, h3, .brand { font-family: 'Cinzel', serif; margin: 0; }
+        .hidden { display: none !important; }
+
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #16a34a; color: #fff; padding: 11px 20px; border-radius: 30px;
+            font-size: 14px; font-weight: 600; z-index: 999;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6); opacity: 0; pointer-events: none;
+            transition: opacity 0.25s; white-space: nowrap;
+        }
+        #toast.show { opacity: 1; }
+        #toast.err { background: #dc2626; }
 
         /* Login */
         #login-screen {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: radial-gradient(circle at top, rgba(212,175,55,0.22), #070707 65%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 20px; background: radial-gradient(circle at top, rgba(212,175,55,0.22), #070707 65%);
         }
         .login-box {
-            width: 100%;
-            max-width: 390px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 34px 24px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+            width: 100%; max-width: 380px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 18px;
+            padding: 32px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
         }
         .login-box h2 {
-            font-size: 24px;
-            background: var(--gold-grad);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 24px; background: var(--gold-grad);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
-        .login-box p { color: var(--muted); font-size: 13px; margin: 8px 0 20px; }
-        .login-box input {
-            width: 100%;
-            padding: 13px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: #0c0c0c;
-            color: var(--text);
-            font-size: 17px;
-            text-align: center;
-            letter-spacing: 3px;
-            margin-bottom: 14px;
+        .login-box p { color: var(--muted); font-size: 13px; margin: 6px 0 22px; }
+        .pass-wrap { position: relative; }
+        .eye-btn {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px;
         }
-        .login-err { color: var(--red); font-size: 13px; margin-top: 10px; display: none; }
+        .login-err { color: var(--red); font-size: 13px; margin-top: 10px; display: none; font-weight: 500; }
 
-        /* Buttons */
-        .btn {
-            border: none;
-            border-radius: 10px;
-            padding: 11px 16px;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: opacity 0.2s;
+        /* Inputs & Buttons */
+        .field { margin-bottom: 12px; text-align: left; }
+        .field label { display: block; font-size: 13px; color: var(--gold-light); margin-bottom: 5px; font-weight: 500; }
+        input, select {
+            width: 100%; padding: 13px 12px; border-radius: 11px;
+            border: 1px solid #333; background: #0c0c0c; color: var(--text);
+            font-size: 15px; min-height: 48px;
         }
-        .btn:active { opacity: 0.8; }
+        input:focus, select:focus { outline: none; border-color: var(--gold); }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .btn {
+            border: none; border-radius: 11px; padding: 12px 16px; min-height: 46px;
+            font-weight: 700; font-size: 15px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn:active { transform: scale(0.98); }
         .btn-gold { background: var(--gold-grad); color: #111; }
         .btn-green { background: #16a34a; color: #fff; }
         .btn-red { background: #dc2626; color: #fff; }
         .btn-dark { background: var(--card-2); color: var(--gold-light); border: 1px solid var(--border); }
-        .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
-        .btn-full { width: 100%; padding: 13px; font-size: 15px; }
+        .btn-sm { padding: 7px 11px; min-height: 36px; font-size: 12px; border-radius: 8px; }
+        .btn-full { width: 100%; }
 
-        /* App Header */
-        #app { display: none; }
+        /* Header */
         header {
             position: sticky; top: 0; z-index: 100;
-            background: rgba(12,12,12,0.92);
-            backdrop-filter: blur(10px);
+            background: rgba(12,12,12,0.95); backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border);
-            padding: 12px 16px;
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
-        .hdr-title { font-size: 17px; font-weight: 700; color: var(--gold-light); }
-        .role-badge {
-            font-family: 'Poppins', sans-serif;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 20px;
-            background: rgba(212,175,55,0.16);
-            color: var(--gold-light);
-            border: 1px solid var(--border);
-            margin-left: 6px;
-            vertical-align: middle;
+        .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .hdr-title { font-size: 17px; font-weight: 800; color: var(--gold-light); white-space: nowrap; }
+        .role-pill {
+            font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px;
+            background: rgba(212,175,55,0.16); color: var(--gold-light); border: 1px solid var(--border);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
 
-        /* Tabs */
+        /* Nav Tabs */
         .tabs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 12px 14px;
-            background: #0c0c0c;
-            border-bottom: 1px solid #222;
-            scrollbar-width: none;
+            display: grid; gap: 8px; padding: 12px 14px 4px;
+            max-width: 680px; margin: 0 auto;
         }
-        .tabs::-webkit-scrollbar { display: none; }
+        .tabs-4 { grid-template-columns: repeat(4, 1fr); }
+        .tabs-2 { grid-template-columns: 1fr 1fr; }
         .tab-btn {
-            white-space: nowrap;
-            background: var(--card);
-            color: var(--muted);
-            border: 1px solid #2b2b2b;
-            padding: 9px 14px;
-            border-radius: 25px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+            background: var(--card); color: var(--muted); border: 1px solid #2c2c2c;
+            padding: 11px 6px; border-radius: 12px; font-size: 13px; font-weight: 600;
+            cursor: pointer; text-align: center;
         }
-        .tab-btn.active {
-            background: var(--gold-grad);
-            color: #111;
-            border-color: transparent;
-        }
+        .tab-btn.active { background: var(--gold-grad); color: #111; border-color: transparent; }
 
-        .container { max-width: 1100px; margin: 0 auto; padding: 14px; }
-        .panel { display: none; }
-        .panel.active { display: block; }
-
+        .container { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
         .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 16px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 15px; padding: 16px; margin-bottom: 14px;
         }
-        .card h3 {
-            font-size: 17px;
-            color: var(--gold-light);
-            margin-bottom: 12px;
-        }
-        .sub-note { font-size: 12px; color: var(--muted); margin: -6px 0 12px; line-height: 1.5; }
+        .card h3 { font-size: 16px; color: var(--gold-light); margin-bottom: 12px; font-family: 'Poppins', sans-serif; font-weight: 700; }
+        .note { font-size: 12px; color: var(--muted); margin: -6px 0 12px; line-height: 1.45; }
 
-        /* Controls row */
-        .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-        .field { flex: 1; min-width: 140px; margin-bottom: 10px; }
-        .field label { display: block; font-size: 12px; color: var(--gold-light); margin-bottom: 4px; font-weight: 500; }
-        .field input, .field select, .field textarea {
-            width: 100%;
-            padding: 10px 11px;
-            border-radius: 9px;
-            border: 1px solid #333;
-            background: #0b0b0b;
-            color: var(--text);
-            font-size: 14px;
-        }
-        .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
-
-        /* KPI Grid */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-            gap: 10px;
-            margin-bottom: 12px;
-        }
+        /* KPIs */
+        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .kpi {
-            background: var(--card-2);
-            border: 1px solid #2b2b2b;
-            border-radius: 12px;
-            padding: 12px;
+            background: var(--card-2); border: 1px solid #2a2a2a;
+            border-radius: 12px; padding: 11px; text-align: center;
         }
-        .kpi-label { font-size: 11px; color: var(--muted); }
-        .kpi-val { font-size: 19px; font-weight: 700; margin-top: 3px; color: var(--text); }
-        .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .kpi-lbl { font-size: 11px; color: var(--muted); }
+        .kpi-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+        .kpi-sub { font-size: 11px; color: var(--muted); }
 
-        .net-banner {
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
-            margin-top: 6px;
+        .net-box {
+            border-radius: 13px; padding: 14px; text-align: center; margin-top: 12px;
             border: 1px solid transparent;
         }
         .net-profit { background: var(--green-bg); border-color: rgba(34,197,94,0.45); color: var(--green); }
         .net-loss { background: var(--red-bg); border-color: rgba(239,68,68,0.45); color: var(--red); }
-        .net-banner .big { font-size: 26px; font-weight: 800; line-height: 1.2; }
-        .net-banner .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
-        .formula-note {
-            margin-top: 10px;
-            font-size: 12px;
-            color: var(--muted);
-            background: #0c0c0c;
-            padding: 9px 12px;
-            border-radius: 8px;
-            border: 1px solid #262626;
-            line-height: 1.5;
+        .net-box .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+        .net-box .big { font-size: 26px; font-weight: 800; }
+
+        .handover-box {
+            background: rgba(212,175,55,0.12); border: 1px dashed var(--gold);
+            border-radius: 12px; padding: 12px; text-align: center; margin-top: 10px;
+        }
+        .handover-box .lbl { font-size: 12px; color: var(--gold-light); }
+        .handover-box .big { font-size: 23px; font-weight: 800; color: #fff; }
+
+        /* Qty Stepper & Pills */
+        .stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; }
+        .step-btn {
+            background: var(--card-2); color: var(--gold-light); border: 1px solid var(--border);
+            border-radius: 11px; font-size: 24px; font-weight: 700; cursor: pointer; min-height: 48px;
+        }
+        .stepper input { text-align: center; font-weight: 700; font-size: 18px; }
+
+        .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .pill-group-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .pay-pill {
+            background: #0c0c0c; color: var(--muted); border: 1px solid #333;
+            border-radius: 10px; padding: 11px 6px; font-size: 14px; font-weight: 600;
+            cursor: pointer; text-align: center;
+        }
+        .pay-pill.active { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+        .cat-pill.active { background: rgba(212,175,55,0.2); border-color: var(--gold); color: var(--gold-light); }
+
+        /* Stock Pills & Cards */
+        .stock-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .sp {
+            background: var(--card-2); border: 1px solid #2e2e2e; border-radius: 20px;
+            padding: 6px 12px; font-size: 12px; color: var(--text);
+        }
+        .sp b { color: var(--gold-light); }
+        .sp.low { border-color: rgba(239,68,68,0.5); }
+        .sp.low b { color: var(--red); }
+
+        .item-card {
+            background: var(--card-2); border: 1px solid #2c2c2c; border-radius: 12px;
+            padding: 13px; margin-bottom: 10px;
+        }
+        .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .item-title { font-size: 15px; font-weight: 700; color: var(--gold-light); }
+        .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+        .item-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+        .txt-green { color: var(--green); font-weight: 700; }
+        .txt-red { color: var(--red); font-weight: 700; }
+        .txt-gold { color: var(--gold-light); font-weight: 700; }
+        .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
+
+        .split-line {
+            margin-top: 10px; font-size: 12px; color: var(--muted);
+            text-align: center; background: #0c0c0c; padding: 8px; border-radius: 9px;
         }
 
-        /* Stock cards */
-        .stock-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-        }
-        .stock-item {
-            background: var(--card-2);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .stock-name { font-size: 16px; font-weight: 700; color: var(--gold-light); }
-        .stock-qty { font-size: 24px; font-weight: 800; color: #fff; }
-        .badge {
-            display: inline-block;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-weight: 600;
-        }
-        .badge-ok { background: var(--green-bg); color: var(--green); }
-        .badge-low { background: var(--red-bg); color: var(--red); }
-
-        /* Preview */
-        .preview-box {
-            background: #0d1610;
-            border: 1px solid rgba(34,197,94,0.35);
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 13px;
-            margin-bottom: 12px;
-            color: #d1fae5;
-        }
-
-        /* Tables */
-        .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 13px; }
-        th, td { padding: 9px 10px; border-bottom: 1px solid #262626; text-align: left; }
-        th { color: var(--gold-light); background: #101010; font-weight: 600; white-space: nowrap; }
-        .txt-green { color: var(--green); font-weight: 600; }
-        .txt-red { color: var(--red); font-weight: 600; }
-        .txt-gold { color: var(--gold-light); font-weight: 600; }
-        .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 13px; }
+        .date-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+        .date-bar input { flex: 1; }
 
         /* Modal */
         .modal-bg {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-            display: none; align-items: center; justify-content: center;
-            padding: 16px; z-index: 300;
+            position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+            display: none; align-items: center; justify-content: center; padding: 14px; z-index: 300;
         }
         .modal {
-            width: 100%; max-width: 400px;
+            width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
             background: var(--card); border: 1px solid var(--border);
-            border-radius: 14px; padding: 20px;
+            border-radius: 16px; padding: 18px;
         }
-        .hidden { display: none !important; }
+        .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     </style>
 </head>
 <body>
+
+    <div id="toast"></div>
 
     <!-- LOGIN SCREEN -->
     <div id="login-screen">
         <div class="login-box">
             <h2>HM HERBALMOOL</h2>
-            <p>Stock, Sales & Daily Hisab Panel<br>Apna PIN daal kar login karein</p>
-            <input type="password" id="pin-input" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') login()">
-            <button class="btn btn-gold btn-full" onclick="login()">LOGIN</button>
-            <div class="login-err" id="login-error">Galat PIN hai! Dobara try karein.</div>
+            <p>Apna ID aur Password daal kar login karein</p>
+            <div class="field">
+                <label>Login ID</label>
+                <input type="text" id="login-id" placeholder="e.g. owner ya rahul1" autocapitalize="none" autocorrect="off" autocomplete="username">
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <div class="pass-wrap">
+                    <input type="password" id="login-pass" placeholder="Password daalein" onkeydown="if(event.key==='Enter') doLogin()" autocomplete="current-password">
+                    <button type="button" class="eye-btn" onclick="togglePass('login-pass')">👁</button>
+                </div>
+            </div>
+            <button class="btn btn-gold btn-full" style="margin-top:6px;" onclick="doLogin()">LOGIN</button>
+            <div class="login-err" id="login-err">Galat ID ya Password hai!</div>
         </div>
     </div>
 
-    <!-- MAIN APP -->
-    <div id="app">
+    <!-- ================= OWNER APP ================= -->
+    <div id="owner-app" class="hidden">
         <header>
-            <div>
+            <div class="hdr-left">
                 <span class="hdr-title brand">HM HISAB</span>
-                <span class="role-badge" id="role-badge"></span>
+                <span class="role-pill">Owner</span>
             </div>
             <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
         </header>
 
-        <nav class="tabs">
-            <button class="tab-btn" id="btn-tab-pnl" onclick="switchTab('tab-pnl', this)">📊 Daily P&L</button>
-            <button class="tab-btn" id="btn-tab-sale" onclick="switchTab('tab-sale', this)">💰 Sale Entry</button>
-            <button class="tab-btn" id="btn-tab-stock" onclick="switchTab('tab-stock', this)">📦 Stock</button>
-            <button class="tab-btn" id="btn-tab-expense" onclick="switchTab('tab-expense', this)">💸 Kharcha & Salary</button>
-            <button class="tab-btn" id="btn-tab-backup" onclick="switchTab('tab-backup', this)">⬇️ Backup / CSV</button>
+        <nav class="tabs tabs-4">
+            <button class="tab-btn active" id="o-btn-hisab" onclick="switchOwnerTab('hisab')">📊 Hisab</button>
+            <button class="tab-btn" id="o-btn-stock" onclick="switchOwnerTab('stock')">📦 Stock</button>
+            <button class="tab-btn" id="o-btn-agents" onclick="switchOwnerTab('agents')">👥 Agents</button>
+            <button class="tab-btn" id="o-btn-kharcha" onclick="switchOwnerTab('kharcha')">💸 Kharcha</button>
         </nav>
 
-        <div class="container">
+        <main class="container">
 
-            <!-- TAB 1: DAILY & MONTHLY P&L (OWNER ONLY) -->
-            <section id="tab-pnl" class="panel">
+            <!-- OWNER TAB 1: HISAB -->
+            <section id="o-tab-hisab">
                 <div class="card">
-                    <h3>📅 Roz ka Hisab (Profit / Loss)</h3>
-                    <div class="row">
-                        <div class="field" style="max-width:200px;">
-                            <label>Date chunein</label>
-                            <input type="date" id="pnl-date" onchange="syncMonthFromDate(); renderPnL();">
-                        </div>
-                        <button class="btn btn-dark btn-sm" style="margin-bottom:10px;" onclick="setPnlOffset(0)">Aaj</button>
-                        <button class="btn btn-dark btn-sm" style="margin-bottom:10px;" onclick="setPnlOffset(-1)">Kal</button>
+                    <h3>📅 Aaj / Roz ka Hisab</h3>
+                    <div class="date-bar">
+                        <input type="date" id="o-date" onchange="syncOwnerMonth(); renderOwnerAll();">
+                        <button class="btn btn-dark btn-sm" onclick="setOwnerDate(0)">Aaj</button>
+                        <button class="btn btn-dark btn-sm" onclick="setOwnerDate(-1)">Kal</button>
                     </div>
-
                     <div class="kpi-grid">
                         <div class="kpi">
-                            <div class="kpi-label">Aaj ki Bikri</div>
-                            <div class="kpi-val" id="d-sales">₹0</div>
-                            <div class="kpi-sub"><span id="d-qty">0</span> bottles biki</div>
+                            <div class="kpi-lbl">Bikri</div>
+                            <div class="kpi-val" id="o-d-sales">₹0</div>
+                            <div class="kpi-sub"><span id="o-d-qty">0</span> bottles</div>
                         </div>
                         <div class="kpi">
-                            <div class="kpi-label">Maal ki Laagat (Cost)</div>
-                            <div class="kpi-val" id="d-cogs">₹0</div>
-                            <div class="kpi-sub">Kharid rate ke hisaab se</div>
+                            <div class="kpi-lbl">Maal Laagat</div>
+                            <div class="kpi-val" id="o-d-cogs">₹0</div>
                         </div>
                         <div class="kpi">
-                            <div class="kpi-label">Gross Profit</div>
-                            <div class="kpi-val" id="d-gross">₹0</div>
-                            <div class="kpi-sub">Bikri − Laagat</div>
+                            <div class="kpi-lbl">Rozana Kharcha</div>
+                            <div class="kpi-val txt-red" id="o-d-exp">₹0</div>
                         </div>
                         <div class="kpi">
-                            <div class="kpi-label">Rozana Kharcha</div>
-                            <div class="kpi-val" id="d-daily-exp">₹0</div>
-                            <div class="kpi-sub">Nashta, pani, delivery...</div>
-                        </div>
-                        <div class="kpi">
-                            <div class="kpi-label">Salary + Rent + Light</div>
-                            <div class="kpi-val" id="d-fixed-share">₹0</div>
-                            <div class="kpi-sub" id="d-fixed-note">Mahine ka daily hissa</div>
+                            <div class="kpi-lbl">Salary/Kiraya/Light</div>
+                            <div class="kpi-val txt-gold" id="o-d-fixed">₹0</div>
+                            <div class="kpi-sub">1 din ka hissa</div>
                         </div>
                     </div>
-
-                    <div class="net-banner net-profit" id="d-net-card">
-                        <div class="lbl" id="d-net-label">Us din ka Net Profit</div>
-                        <div class="big" id="d-net">₹0</div>
-                    </div>
-                    <div class="formula-note" id="d-formula-box"></div>
-                </div>
-
-                <div class="card">
-                    <div class="row" style="justify-content:space-between; align-items:center;">
-                        <h3 id="m-title" style="margin:0;">📆 Mahine ka Total Hisab</h3>
-                        <div class="field" style="max-width:170px; margin:0;">
-                            <input type="month" id="pnl-month" onchange="renderPnL()">
-                        </div>
-                    </div>
-                    <div class="kpi-grid" style="margin-top:14px;">
-                        <div class="kpi">
-                            <div class="kpi-label">Total Bikri</div>
-                            <div class="kpi-val" id="m-sales">₹0</div>
-                            <div class="kpi-sub"><span id="m-qty">0</span> bottles</div>
-                        </div>
-                        <div class="kpi">
-                            <div class="kpi-label">Total Laagat</div>
-                            <div class="kpi-val" id="m-cogs">₹0</div>
-                        </div>
-                        <div class="kpi">
-                            <div class="kpi-label">Gross Profit</div>
-                            <div class="kpi-val" id="m-gross">₹0</div>
-                        </div>
-                        <div class="kpi">
-                            <div class="kpi-label">Daily Kharche</div>
-                            <div class="kpi-val" id="m-daily-exp">₹0</div>
-                        </div>
-                        <div class="kpi">
-                            <div class="kpi-label">Poora Salary/Rent/Light</div>
-                            <div class="kpi-val" id="m-fixed">₹0</div>
-                        </div>
-                    </div>
-                    <div class="formula-note" style="margin-bottom:10px;">
-                        Payment Split: Cash <b id="m-pay-cash">₹0</b> | UPI <b id="m-pay-upi">₹0</b> | COD <b id="m-pay-cod">₹0</b>
-                    </div>
-                    <div class="net-banner net-profit" id="m-net-card">
-                        <div class="lbl" id="m-net-label">Is Mahine ka Net Profit</div>
-                        <div class="big" id="m-net">₹0</div>
+                    <div class="net-box net-profit" id="o-d-net-box">
+                        <div class="lbl" id="o-d-net-lbl">Net Profit</div>
+                        <div class="big" id="o-d-net">₹0</div>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h3>📋 Date-wise Profit / Loss Register</h3>
-                    <p class="sub-note">Chune hue mahine ke jis din sale ya kharcha hua hai, uska poora hisab. (Khali dino par sirf daily fixed hissa lagta hai jo mahine ke total mein jud chuka hai.)</p>
-                    <div class="tbl-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Qty</th>
-                                    <th>Bikri</th>
-                                    <th>Laagat</th>
-                                    <th>Daily Kharcha</th>
-                                    <th>Fixed Hissa</th>
-                                    <th>Net P/L</th>
-                                </tr>
-                            </thead>
-                            <tbody id="daily-pnl-body"></tbody>
-                        </table>
+                    <div class="date-bar" style="justify-content:space-between;">
+                        <h3 style="margin:0;" id="o-m-title">📆 Mahine ka Total</h3>
+                        <input type="month" id="o-month" style="max-width:160px;" onchange="renderOwnerAll()">
+                    </div>
+                    <div class="kpi-grid">
+                        <div class="kpi">
+                            <div class="kpi-lbl">Total Bikri</div>
+                            <div class="kpi-val" id="o-m-sales">₹0</div>
+                            <div class="kpi-sub"><span id="o-m-qty">0</span> bottles</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-lbl">Total Laagat</div>
+                            <div class="kpi-val" id="o-m-cogs">₹0</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-lbl">Daily Kharcha</div>
+                            <div class="kpi-val txt-red" id="o-m-exp">₹0</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-lbl">Poora Fixed (Salary+Bill)</div>
+                            <div class="kpi-val txt-gold" id="o-m-fixed">₹0</div>
+                        </div>
+                    </div>
+                    <div class="split-line">
+                        Cash <b id="o-m-cash">₹0</b> | UPI <b id="o-m-upi">₹0</b> | COD <b id="o-m-cod">₹0</b>
+                    </div>
+                    <div class="net-box net-profit" id="o-m-net-box">
+                        <div class="lbl" id="o-m-net-lbl">Monthly Net Profit</div>
+                        <div class="big" id="o-m-net">₹0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Har Agent ka Alag Hisab (<span id="o-ag-date-lbl"></span>)</h3>
+                    <p class="note">Kisi bhi agent par tap karke sirf uski entries dekhein ya sudharein.</p>
+                    <div id="o-agent-summary-list"></div>
+                </div>
+
+                <div class="card">
+                    <h3>⬇️ Download & Backup</h3>
+                    <div class="row2">
+                        <button class="btn btn-gold btn-sm" onclick="exportSalesCSV()">Excel (Sales CSV)</button>
+                        <button class="btn btn-dark btn-sm" onclick="exportJSON()">Backup Save</button>
+                    </div>
+                    <div class="row2" style="margin-top:8px;">
+                        <label class="btn btn-dark btn-sm" style="cursor:pointer;">
+                            Backup Restore
+                            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+                        </label>
+                        <button class="btn btn-red btn-sm" onclick="resetAll()">Data Reset</button>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 2: SALE ENTRY (STAFF + OWNER) -->
-            <section id="tab-sale" class="panel">
+            <!-- OWNER TAB 2: STOCK -->
+            <section id="o-tab-stock" class="hidden">
                 <div class="card">
-                    <h3>💰 Nayi Bikri (Sale) Entry</h3>
-                    <p class="sub-note">Perfume biktay hi yahan entry karein — stock apne aap kam ho jayega.</p>
-                    <div class="row">
+                    <h3>➕ Stock Daalo (Maal Aaya)</h3>
+                    <div class="row2">
                         <div class="field">
                             <label>Date</label>
-                            <input type="date" id="sale-date">
+                            <input type="date" id="pur-date">
                         </div>
                         <div class="field">
-                            <label>Perfume chunein</label>
-                            <select id="sale-perfume" onchange="onSalePerfumeChange()"></select>
+                            <label>Perfume</label>
+                            <select id="pur-perfume"></select>
                         </div>
                     </div>
-                    <div class="sub-note" id="sale-avail-hint" style="margin-top:-2px;"></div>
-                    <div class="row">
+                    <div class="row2">
                         <div class="field">
-                            <label>Kitne piece (Qty)</label>
-                            <input type="number" id="sale-qty" min="1" step="1" value="1" oninput="syncSaleFromUnit()">
+                            <label>Kitni Bottles</label>
+                            <input type="number" id="pur-qty" inputmode="numeric" min="1" placeholder="e.g. 20">
                         </div>
                         <div class="field">
-                            <label>1 bottle ka rate (₹)</label>
-                            <input type="number" id="sale-unit-price" min="0" step="0.01" placeholder="e.g. 699" oninput="syncSaleFromUnit()">
-                        </div>
-                        <div class="field">
-                            <label>Total kitne ka bika (₹)</label>
-                            <input type="number" id="sale-total" min="0" step="0.01" placeholder="Auto / manual" oninput="syncSaleFromTotal()">
+                            <label>1 Bottle Rate (₹)</label>
+                            <input type="number" id="pur-cost" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 200">
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="field">
-                            <label>Payment Mode</label>
-                            <select id="sale-pay-mode">
-                                <option value="Cash">Cash</option>
-                                <option value="UPI">UPI / Online</option>
-                                <option value="COD">COD (Pending/Received)</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label>Kisne becha (Ladke ka naam)</label>
-                            <input type="text" id="sale-staff" placeholder="e.g. Rahul">
-                        </div>
-                        <div class="field">
-                            <label>Customer / Note (Optional)</label>
-                            <input type="text" id="sale-note" placeholder="e.g. Instagram order">
-                        </div>
-                    </div>
-                    <div class="preview-box hidden" id="sale-owner-preview"></div>
-                    <button class="btn btn-green btn-full" onclick="addSale()">✅ Sale Save Karein (Stock Less)</button>
+                    <button class="btn btn-gold btn-full" onclick="addStock()">📦 Stock Mein Jodein</button>
                 </div>
 
                 <div class="card">
-                    <div class="row" style="justify-content:space-between; align-items:center;">
-                        <h3 style="margin:0;">🧾 Bikri History</h3>
-                        <div class="row" style="margin:0; gap:6px;">
-                            <input type="date" id="sale-filter-date" onchange="renderSales()" style="padding:7px; border-radius:8px; background:#0b0b0b; color:#fff; border:1px solid #333; font-size:13px;">
-                            <button class="btn btn-dark btn-sm" onclick="document.getElementById('sale-filter-date').value=''; renderSales();">All</button>
-                        </div>
-                    </div>
-                    <div class="tbl-wrap" style="margin-top:12px;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Perfume</th>
-                                    <th>Qty</th>
-                                    <th>Bikri</th>
-                                    <th>Mode</th>
-                                    <th>Staff</th>
-                                    <th class="owner-only">Profit</th>
-                                    <th class="owner-only">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="sales-table-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 3: STOCK & PURCHASE (STAFF SEES COUNT ONLY) -->
-            <section id="tab-stock" class="panel">
-                <div class="kpi-grid owner-only" id="stock-owner-summary">
-                    <div class="kpi">
-                        <div class="kpi-label">Total Bachi Bottles</div>
-                        <div class="kpi-val" id="st-total-qty">0</div>
-                    </div>
-                    <div class="kpi">
-                        <div class="kpi-label">Stock ki Kharid Value</div>
-                        <div class="kpi-val" id="st-total-val">₹0</div>
-                    </div>
-                    <div class="kpi">
-                        <div class="kpi-label">Low Stock Alerts (≤5)</div>
-                        <div class="kpi-val txt-red" id="st-low-count">0</div>
-                    </div>
+                    <h3>📦 Bacha Hua Stock</h3>
+                    <div id="o-stock-grid"></div>
                 </div>
 
                 <div class="card">
-                    <h3>📦 Bacha Hua Stock (Har Perfume)</h3>
-                    <div class="stock-grid" id="perfumes-grid"></div>
-                </div>
-
-                <div class="owner-only" id="owner-stock-controls">
-                    <div class="card">
-                        <h3>➕ Maal Kharid Entry (Stock Add Karein)</h3>
-                        <p class="sub-note">Naya maal aane par yahan entry karein — system automatically average kharid rate calculate kar lega.</p>
-                        <div class="row">
-                            <div class="field">
-                                <label>Date</label>
-                                <input type="date" id="pur-date">
-                            </div>
-                            <div class="field">
-                                <label>Perfume</label>
-                                <select id="pur-perfume"></select>
-                            </div>
-                            <div class="field">
-                                <label>Kitni Bottles Kharidii</label>
-                                <input type="number" id="pur-qty" min="1" step="1" placeholder="e.g. 20">
-                            </div>
-                            <div class="field">
-                                <label>1 Bottle Kharid Rate (₹)</label>
-                                <input type="number" id="pur-cost" min="0" step="0.01" placeholder="e.g. 250">
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label>Supplier / Note (Optional)</label>
-                            <input type="text" id="pur-note" placeholder="e.g. Delhi wholesaler">
-                        </div>
-                        <button class="btn btn-gold btn-full" onclick="addPurchase()">📦 Stock Mein Jodein</button>
-                    </div>
-
-                    <div class="card">
-                        <h3>✨ Naya Perfume Launch / Add Karein</h3>
-                        <div class="row">
-                            <div class="field">
-                                <label>Perfume Name</label>
-                                <input type="text" id="new-perfume-name" placeholder="e.g. Royal Oud">
-                            </div>
-                            <div class="field" style="max-width:160px;">
-                                <label>Size</label>
-                                <input type="text" id="new-perfume-size" value="100ml EDP">
-                            </div>
-                            <button class="btn btn-dark" style="margin-bottom:10px;" onclick="addNewPerfume()">+ Add</button>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3>🧾 Kharid History (Stock In)</h3>
-                        <div class="tbl-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Perfume</th>
-                                        <th>Qty</th>
-                                        <th>Rate/pc</th>
-                                        <th>Total</th>
-                                        <th>Note</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="purchase-table-body"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 4: EXPENSES & SALARY -->
-            <section id="tab-expense" class="panel">
-                <div class="card">
-                    <h3>☕ Rozana Kharcha Entry</h3>
-                    <p class="sub-note">Nashta-pani, delivery, packaging, petrol ya daily majdoori yahan add karein.</p>
-                    <div class="row">
+                    <h3>💰 Khud Becha? (Owner Direct Sale)</h3>
+                    <div class="row2">
                         <div class="field">
                             <label>Date</label>
-                            <input type="date" id="exp-date">
+                            <input type="date" id="o-sale-date">
                         </div>
                         <div class="field">
-                            <label>Category</label>
-                            <select id="exp-cat">
-                                <option value="Nashta / Pani">Nashta / Pani / Chai</option>
-                                <option value="Packaging / Box">Packaging / Box</option>
-                                <option value="Delivery / Courier">Delivery / Courier</option>
-                                <option value="Petrol / Travel">Petrol / Travel</option>
-                                <option value="Daily Wage">Ladke ki Daily Wage</option>
-                                <option value="Light / Misc">Chhota Bijli / Repair</option>
+                            <label>Perfume</label>
+                            <select id="o-sale-perfume"></select>
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label>Qty (Bottles)</label>
+                            <input type="number" id="o-sale-qty" inputmode="numeric" min="1" value="1">
+                        </div>
+                        <div class="field">
+                            <label>Total Bikri (₹)</label>
+                            <input type="number" id="o-sale-amt" inputmode="decimal" min="0" placeholder="e.g. 699">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Payment</label>
+                        <div class="pill-group" id="o-pay-pills">
+                            <button type="button" class="pay-pill active" onclick="selectPay('owner','Cash',this)">Cash</button>
+                            <button type="button" class="pay-pill" onclick="selectPay('owner','UPI',this)">UPI</button>
+                            <button type="button" class="pay-pill" onclick="selectPay('owner','COD',this)">COD</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-green btn-full" onclick="addOwnerSale()">✅ Owner Sale Save</button>
+                </div>
+
+                <div class="card">
+                    <h3>✨ Naya Perfume Add Karein</h3>
+                    <div class="date-bar" style="margin:0;">
+                        <input type="text" id="new-perf-name" placeholder="Perfume ka naam">
+                        <button class="btn btn-dark" onclick="addPerfume()">+ Add</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🧾 Pichli Stock Entries</h3>
+                    <div id="o-pur-list"></div>
+                </div>
+            </section>
+
+            <!-- OWNER TAB 3: AGENTS -->
+            <section id="o-tab-agents" class="hidden">
+                <div class="card">
+                    <h3>➕ Naya Agent Add Karein</h3>
+                    <p class="note">ID aur Password bana kar agent ko de dein — wo login karega to sirf uska apna dashboard khulega.</p>
+                    <div class="field">
+                        <label>Agent ka Naam</label>
+                        <input type="text" id="ag-name" placeholder="e.g. Rahul">
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label>Login ID (Simple)</label>
+                            <input type="text" id="ag-user" placeholder="e.g. rahul1" autocapitalize="none" autocorrect="off">
+                        </div>
+                        <div class="field">
+                            <label>Password</label>
+                            <input type="text" id="ag-pass" placeholder="e.g. 1234">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Mahine ki Salary (₹)</label>
+                        <input type="number" id="ag-sal" inputmode="decimal" min="0" placeholder="e.g. 10000">
+                    </div>
+                    <button class="btn btn-gold btn-full" onclick="addAgent()">👤 Agent Add Karein</button>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Sab Agents</h3>
+                    <div id="o-agents-list"></div>
+                </div>
+            </section>
+
+            <!-- OWNER TAB 4: KHARCHA -->
+            <section id="o-tab-kharcha" class="hidden">
+                <div class="card">
+                    <h3>🏢 Mahine ka Kiraya / Light Bill</h3>
+                    <p class="note">Agents ki salary khud yahan jud jati hai. Yahan sirf Kiraya, Light bill ya dusre fixed kharche daalein.</p>
+                    <div class="row2">
+                        <div class="field">
+                            <label>Kya Kharcha</label>
+                            <input type="text" id="fix-title" placeholder="e.g. Shop Kiraya">
+                        </div>
+                        <div class="field">
+                            <label>Mahine ka ₹</label>
+                            <input type="number" id="fix-amt" inputmode="decimal" min="0" placeholder="e.g. 5000">
+                        </div>
+                    </div>
+                    <button class="btn btn-gold btn-full" onclick="addFixed()">+ Fixed Kharcha Add</button>
+                    <div class="split-line" style="margin-top:12px;">
+                        Total Monthly Fixed (Salary + Kiraya/Light): <b class="txt-gold" id="o-fix-total">₹0</b>
+                    </div>
+                    <div id="o-fix-list" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="card">
+                    <h3>☕ Rozana Kharcha Add (Owner)</h3>
+                    <div class="row2">
+                        <div class="field">
+                            <label>Date</label>
+                            <input type="date" id="o-exp-date">
+                        </div>
+                        <div class="field">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="o-exp-amt" inputmode="decimal" min="0" placeholder="e.g. 150">
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label>Kis Cheez ka</label>
+                            <select id="o-exp-cat">
+                                <option value="Nashta / Pani">Nashta / Pani</option>
+                                <option value="Petrol">Petrol / Travel</option>
+                                <option value="Delivery">Delivery / Courier</option>
+                                <option value="Packaging">Packaging</option>
                                 <option value="Other">Other</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label>Amount (₹)</label>
-                            <input type="number" id="exp-amt" min="0" step="0.01" placeholder="e.g. 150">
+                            <label>Note (Optional)</label>
+                            <input type="text" id="o-exp-note" placeholder="Chai, box...">
+                        </div>
+                    </div>
+                    <button class="btn btn-green btn-full" onclick="addOwnerExpense()">💾 Kharcha Save</button>
+                </div>
+
+                <div class="card">
+                    <div class="date-bar" style="justify-content:space-between;">
+                        <h3 style="margin:0;">📋 Sab Rozana Kharche</h3>
+                        <button class="btn btn-dark btn-sm" onclick="document.getElementById('o-exp-filter').value=''; renderOwnerExpenses();">All</button>
+                    </div>
+                    <input type="date" id="o-exp-filter" style="margin-bottom:10px;" onchange="renderOwnerExpenses()">
+                    <div id="o-exp-list"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= AGENT APP (SIRF USKA APNA DASHBOARD) ================= -->
+    <div id="agent-app" class="hidden">
+        <header>
+            <div class="hdr-left">
+                <span class="hdr-title brand">HM</span>
+                <span class="role-pill" id="ag-hdr-name">Agent</span>
+            </div>
+            <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+        </header>
+
+        <nav class="tabs tabs-2">
+            <button class="tab-btn active" id="a-btn-entry" onclick="switchAgentTab('entry')">➕ Entry</button>
+            <button class="tab-btn" id="a-btn-hisab" onclick="switchAgentTab('hisab')">📋 Mera Hisab</button>
+        </nav>
+
+        <main class="container">
+
+            <!-- AGENT TAB 1: SUPER EASY ENTRY -->
+            <section id="a-tab-entry">
+                <div class="kpi-grid-3" style="margin-bottom:12px;">
+                    <div class="kpi">
+                        <div class="kpi-lbl">Aaj Bikri</div>
+                        <div class="kpi-val txt-green" id="a-top-sales">₹0</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-lbl">Bottles</div>
+                        <div class="kpi-val" id="a-top-qty">0</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-lbl">Kharcha</div>
+                        <div class="kpi-val txt-red" id="a-top-exp">₹0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🛍 Perfume Bika? (Sale Entry)</h3>
+                    <div class="field">
+                        <label>Perfume chunein</label>
+                        <select id="a-sale-perfume" onchange="updateAgentAvail()"></select>
+                        <div id="a-sale-avail" style="font-size:12px; margin-top:4px; color:var(--muted);"></div>
+                    </div>
+                    <div class="field">
+                        <label>Kitni Bottles</label>
+                        <div class="stepper">
+                            <button type="button" class="step-btn" onclick="stepAgentQty(-1)">−</button>
+                            <input type="number" id="a-sale-qty" inputmode="numeric" min="1" value="1">
+                            <button type="button" class="step-btn" onclick="stepAgentQty(1)">+</button>
                         </div>
                     </div>
                     <div class="field">
-                        <label>Kis cheez ka kharcha (Note)</label>
-                        <input type="text" id="exp-note" placeholder="e.g. 2 ladkon ka nashta">
+                        <label>Total Kitne ka Bika? (₹)</label>
+                        <input type="number" id="a-sale-amt" inputmode="decimal" min="0" placeholder="e.g. 699">
                     </div>
-                    <button class="btn btn-gold btn-full" onclick="addExpense()">💾 Kharcha Save Karein</button>
+                    <div class="field">
+                        <label>Paisa Kaise Mila?</label>
+                        <div class="pill-group" id="a-pay-pills">
+                            <button type="button" class="pay-pill active" onclick="selectPay('agent','Cash',this)">Cash</button>
+                            <button type="button" class="pay-pill" onclick="selectPay('agent','UPI',this)">UPI</button>
+                            <button type="button" class="pay-pill" onclick="selectPay('agent','COD',this)">COD</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Customer Naam (Optional)</label>
+                        <input type="text" id="a-sale-note" placeholder="e.g. Aman">
+                    </div>
+                    <button class="btn btn-green btn-full" onclick="addAgentSale()">✅ SALE SAVE KAREIN</button>
                 </div>
 
                 <div class="card">
-                    <div class="row" style="justify-content:space-between; align-items:center;">
-                        <h3 style="margin:0;">📋 Daily Kharcha List (<span id="exp-total-label">₹0</span>)</h3>
-                        <div class="row" style="margin:0; gap:6px;">
-                            <input type="date" id="exp-filter-date" onchange="renderExpenses()" style="padding:7px; border-radius:8px; background:#0b0b0b; color:#fff; border:1px solid #333; font-size:13px;">
-                            <button class="btn btn-dark btn-sm owner-only" onclick="document.getElementById('exp-filter-date').value=''; renderExpenses();">All</button>
+                    <h3>☕ Aaj ka Kharcha?</h3>
+                    <div class="field">
+                        <div class="pill-group-4" id="a-cat-pills">
+                            <button type="button" class="pay-pill cat-pill active" onclick="selectAgentCat('Nashta / Pani',this)">Nashta / Chai</button>
+                            <button type="button" class="pay-pill cat-pill" onclick="selectAgentCat('Petrol',this)">Petrol</button>
+                            <button type="button" class="pay-pill cat-pill" onclick="selectAgentCat('Delivery',this)">Delivery</button>
+                            <button type="button" class="pay-pill cat-pill" onclick="selectAgentCat('Other',this)">Other</button>
                         </div>
                     </div>
-                    <div class="tbl-wrap" style="margin-top:12px;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Category</th>
-                                    <th>Note</th>
-                                    <th>Amount</th>
-                                    <th class="owner-only">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="expenses-table-body"></tbody>
-                        </table>
+                    <div class="row2">
+                        <div class="field">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="a-exp-amt" inputmode="decimal" min="0" placeholder="e.g. 50">
+                        </div>
+                        <div class="field">
+                            <label>Note (Optional)</label>
+                            <input type="text" id="a-exp-note" placeholder="Kya liya?">
+                        </div>
                     </div>
+                    <button class="btn btn-gold btn-full" onclick="addAgentExpense()">💾 KHARCHA SAVE KAREIN</button>
                 </div>
 
-                <div class="card owner-only" id="owner-fixed-section">
-                    <h3>🏢 Mahine ka Fixed Kharcha (Salary, Kiraya, Light)</h3>
-                    <p class="sub-note">Yahan ek baar har ladke ki monthly salary, dukaan kiraya aur light bill daal dein. System isko automatically mahine ke dino se divide karke har din ke Profit/Loss mein ghatayega.</p>
-                    <div class="row">
-                        <div class="field">
-                            <label>Naam / Detail</label>
-                            <input type="text" id="fix-title" placeholder="e.g. Rahul Salary / Shop Rent">
-                        </div>
-                        <div class="field">
-                            <label>Category</label>
-                            <select id="fix-cat">
-                                <option value="Salary">Ladke ki Salary</option>
-                                <option value="Kiraya">Kiraya (Rent)</option>
-                                <option value="Light Bill">Light / Bijli Bill</option>
-                                <option value="Other Fixed">Other Fixed</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label>Monthly Amount (₹)</label>
-                            <input type="number" id="fix-amt" min="0" step="0.01" placeholder="e.g. 12000">
-                        </div>
-                    </div>
-                    <button class="btn btn-green btn-full" onclick="addFixed()">+ Fixed Kharcha Add Karein</button>
-
-                    <div class="formula-note" style="margin-top:14px;">
-                        Total Monthly Fixed: <b class="txt-gold" id="fix-monthly-total">₹0</b> |
-                        <span id="fix-days-label">30</span> din ke hisaab se roz ka hissa:
-                        <b class="txt-red" id="fix-daily-share">₹0/din</b>
-                    </div>
-
-                    <div class="tbl-wrap" style="margin-top:12px;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Naam / Detail</th>
-                                    <th>Category</th>
-                                    <th>Monthly ₹</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="fixed-table-body"></tbody>
-                        </table>
-                    </div>
+                <div class="card">
+                    <h3>📦 Available Stock</h3>
+                    <div class="stock-pills" id="a-stock-pills"></div>
                 </div>
             </section>
 
-            <!-- TAB 5: BACKUP & EXPORT (OWNER ONLY) -->
-            <section id="tab-backup" class="panel">
+            <!-- AGENT TAB 2: ONLY THEIR HISAB -->
+            <section id="a-tab-hisab" class="hidden">
                 <div class="card">
-                    <h3>⬇️ Excel / CSV Reports Download</h3>
-                    <div class="row">
-                        <button class="btn btn-gold" onclick="exportDailyPnLCSV()">Daily P&L CSV</button>
-                        <button class="btn btn-dark" onclick="exportSalesCSV()">Sales CSV</button>
-                        <button class="btn btn-dark" onclick="exportStockCSV()">Stock CSV</button>
-                        <button class="btn btn-dark" onclick="exportExpensesCSV()">Expenses CSV</button>
+                    <div class="date-bar" style="margin-bottom:10px;">
+                        <input type="date" id="a-filter-date" onchange="renderAgentHisab()">
+                        <button class="btn btn-dark btn-sm" onclick="document.getElementById('a-filter-date').value=getToday(); renderAgentHisab();">Aaj</button>
+                        <button class="btn btn-dark btn-sm" onclick="document.getElementById('a-filter-date').value=''; renderAgentHisab();">All</button>
+                    </div>
+                    <div class="kpi-grid">
+                        <div class="kpi">
+                            <div class="kpi-lbl">Meri Bikri</div>
+                            <div class="kpi-val txt-green" id="a-sum-sales">₹0</div>
+                            <div class="kpi-sub"><span id="a-sum-qty">0</span> bottles</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-lbl">Mera Kharcha</div>
+                            <div class="kpi-val txt-red" id="a-sum-exp">₹0</div>
+                        </div>
+                    </div>
+                    <div class="split-line">
+                        Cash <b id="a-sum-cash">₹0</b> | UPI <b id="a-sum-upi">₹0</b> | COD <b id="a-sum-cod">₹0</b>
+                    </div>
+                    <div class="handover-box">
+                        <div class="lbl">Cash Dena Hai (Cash Bikri − Kharcha)</div>
+                        <div class="big" id="a-sum-handover">₹0</div>
+                    </div>
+                    <div class="split-line" style="margin-top:8px;">
+                        Meri Monthly Salary: <b class="txt-gold" id="a-sum-salary">₹0</b>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h3>🛡️ Phone Backup & Restore (JSON)</h3>
-                    <p class="sub-note">Browser clear hone ya phone badalne par data safe rakhne ke liye hafte mein ek baar Backup file download karke WhatsApp/Drive par save rakhein.</p>
-                    <div class="row">
-                        <button class="btn btn-green" onclick="exportJSON()">⬇️ Full Backup Download</button>
-                        <label class="btn btn-dark" style="cursor:pointer;">
-                            ⬆️ Backup Restore Karein
-                            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
-                        </label>
-                    </div>
+                    <h3>🧾 Meri Sales History</h3>
+                    <div id="a-sales-list"></div>
                 </div>
 
-                <div class="card" style="border-color:rgba(239,68,68,0.45);">
-                    <h3 style="color:var(--red);">⚠️ Reset Data</h3>
-                    <p class="sub-note">Isse saari sales, kharche aur stock entries zero ho jayengi (sirf tab dabayein jab naye sire se shuru karna ho).</p>
-                    <button class="btn btn-red" onclick="resetAllData()">Saara Data Clear Karein</button>
+                <div class="card">
+                    <h3>💸 Mera Kharcha History</h3>
+                    <div id="a-exp-list"></div>
                 </div>
             </section>
 
+        </main>
+    </div>
+
+    <!-- MODAL: OWNER VIEW ONE AGENT HISAB -->
+    <div class="modal-bg" id="modal-agent-detail">
+        <div class="modal">
+            <div class="modal-hdr">
+                <h3 id="md-ag-title" style="color:var(--gold-light); margin:0;">Agent Hisab</h3>
+                <button class="btn btn-dark btn-sm" onclick="closeModal('modal-agent-detail')">✕ Close</button>
+            </div>
+            <div class="date-bar">
+                <input type="date" id="md-ag-date" onchange="renderAgentDetail()">
+                <button class="btn btn-dark btn-sm" onclick="document.getElementById('md-ag-date').value=getToday(); renderAgentDetail();">Aaj</button>
+                <button class="btn btn-dark btn-sm" onclick="document.getElementById('md-ag-date').value=''; renderAgentDetail();">All</button>
+            </div>
+            <div id="md-ag-summary"></div>
+            <h3 style="font-size:14px; color:var(--gold-light); margin:12px 0 6px; font-family:'Poppins',sans-serif;">Sales</h3>
+            <div id="md-ag-sales"></div>
+            <h3 style="font-size:14px; color:var(--gold-light); margin:12px 0 6px; font-family:'Poppins',sans-serif;">Kharche</h3>
+            <div id="md-ag-exps"></div>
         </div>
     </div>
 
-    <!-- EDIT PERFUME STOCK / COST MODAL -->
-    <div class="modal-bg" id="edit-modal">
+    <!-- MODAL: EDIT AGENT -->
+    <div class="modal-bg" id="modal-edit-agent">
         <div class="modal">
-            <h3 style="color:var(--gold-light); margin-bottom:12px;">Stock / Cost Update</h3>
-            <input type="hidden" id="edit-perfume-id">
-            <div class="field">
-                <label>Perfume Name</label>
-                <input type="text" id="edit-perfume-name">
+            <div class="modal-hdr">
+                <h3 style="color:var(--gold-light); margin:0;">Agent Edit Karein</h3>
+                <button class="btn btn-dark btn-sm" onclick="closeModal('modal-edit-agent')">✕</button>
             </div>
-            <div class="field">
-                <label>Abhi Bachi Bottles (Opening/Actual Stock)</label>
-                <input type="number" id="edit-perfume-stock" min="0" step="1">
+            <input type="hidden" id="ea-id">
+            <div class="field"><label>Naam</label><input type="text" id="ea-name"></div>
+            <div class="field"><label>Login ID</label><input type="text" id="ea-user" autocapitalize="none" autocorrect="off"></div>
+            <div class="field"><label>Password</label><input type="text" id="ea-pass"></div>
+            <div class="field"><label>Monthly Salary (₹)</label><input type="number" id="ea-sal" inputmode="decimal" min="0"></div>
+            <button class="btn btn-gold btn-full" onclick="saveAgentEdit()">Save Changes</button>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT PERFUME -->
+    <div class="modal-bg" id="modal-edit-perf">
+        <div class="modal">
+            <div class="modal-hdr">
+                <h3 style="color:var(--gold-light); margin:0;">Stock / Rate Sudharein</h3>
+                <button class="btn btn-dark btn-sm" onclick="closeModal('modal-edit-perf')">✕</button>
             </div>
-            <div class="field">
-                <label>Average Kharid Rate (₹ / bottle)</label>
-                <input type="number" id="edit-perfume-cost" min="0" step="0.01">
-            </div>
-            <div class="row" style="margin-top:14px;">
-                <button class="btn btn-gold" style="flex:1;" onclick="savePerfumeEdit()">Save</button>
-                <button class="btn btn-dark" style="flex:1;" onclick="closeEditModal()">Cancel</button>
-            </div>
+            <input type="hidden" id="ep-id">
+            <div class="field"><label>Perfume Naam</label><input type="text" id="ep-name"></div>
+            <div class="field"><label>Abhi Kitni Bottles Hai</label><input type="number" id="ep-stock" inputmode="numeric" min="0"></div>
+            <div class="field"><label>Avg Kharid Rate (₹ / bottle)</label><input type="number" id="ep-cost" inputmode="decimal" min="0" step="0.01"></div>
+            <button class="btn btn-gold btn-full" onclick="savePerfumeEdit()">Save Stock</button>
         </div>
     </div>
 
     <script>
-        // ===== PIN SETTINGS (GitHub par dalne se pehle apne hisaab se badal lein) =====
-        const STAFF_PIN = "staff123";   // Ladkon ke liye PIN (sirf Sale + Stock count + Chhota kharcha)
-        const OWNER_PIN = "owner123";   // Aapke liye PIN (Poora hisab + Profit/Loss + Salary + Backup)
+        // ===== OWNER ID & PASSWORD (Upload karne se pehle zaroor badal lein) =====
+        const OWNER_ID = "owner";
+        const OWNER_PASS = "owner123";
 
-        const STORAGE_KEY = "hm_perfume_hisab_v1";
+        const STORAGE_KEY = "hm_hisab_easy_v2";
 
         const DEFAULT_PERFUMES = [
-            { id: "p_gold", name: "Gold Bullion", size: "100ml EDP", stock: 0, avgCost: 0 },
-            { id: "p_sea", name: "Deep Sea Velour", size: "100ml EDP", stock: 0, avgCost: 0 },
-            { id: "p_forge", name: "Metallic Forge", size: "100ml EDP", stock: 0, avgCost: 0 },
-            { id: "p_noir", name: "Instant Noir", size: "100ml EDP", stock: 0, avgCost: 0 },
-            { id: "p_grace", name: "Aura of Grace", size: "100ml EDP", stock: 0, avgCost: 0 }
+            { id: "p_gold", name: "Gold Bullion", stock: 0, avgCost: 0 },
+            { id: "p_sea", name: "Deep Sea Velour", stock: 0, avgCost: 0 },
+            { id: "p_forge", name: "Metallic Forge", stock: 0, avgCost: 0 },
+            { id: "p_noir", name: "Instant Noir", stock: 0, avgCost: 0 },
+            { id: "p_grace", name: "Aura of Grace", stock: 0, avgCost: 0 }
         ];
 
-        let role = "";
-        let data = loadData();
+        let state = loadState();
+        let currentRole = "";      // "owner" | "agent"
+        let currentAgent = null;   // logged-in agent object
+        let ownerPayMode = "Cash";
+        let agentPayMode = "Cash";
+        let agentExpCat = "Nashta / Pani";
+        let detailAgentId = "";
 
-        function uid(prefix = "id") {
-            return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        }
-
+        function uid(p) { return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
         function esc(s) {
             return String(s ?? "").replace(/[&<>"']/g, c => ({
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
             }[c]));
         }
-
-        function getLocalDate(offsetDays = 0) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, "0");
-            const day = String(d.getDate()).padStart(2, "0");
-            return `${y}-${m}-${day}`;
+        function rs(n) {
+            const num = Number(n) || 0;
+            return (num < 0 ? "-₹" : "₹") + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
         }
-
+        function getToday(offset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offset);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
         function daysInMonth(ym) {
             if (!ym || !ym.includes("-")) return 30;
             const [y, m] = ym.split("-").map(Number);
             return new Date(y, m, 0).getDate() || 30;
         }
-
-        function rs(n) {
-            const num = Number(n) || 0;
-            const sign = num < 0 ? "-" : "";
-            return sign + "₹" + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+        function toast(msg, isErr = false) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.className = isErr ? "show err" : "show";
+            clearTimeout(window._tt);
+            window._tt = setTimeout(() => el.className = "", 2400);
         }
 
-        function loadData() {
+        function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
+                    const p = JSON.parse(raw);
                     return {
-                        perfumes: Array.isArray(parsed.perfumes) && parsed.perfumes.length ? parsed.perfumes : JSON.parse(JSON.stringify(DEFAULT_PERFUMES)),
-                        purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
-                        sales: Array.isArray(parsed.sales) ? parsed.sales : [],
-                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-                        fixed: Array.isArray(parsed.fixed) ? parsed.fixed : []
+                        perfumes: Array.isArray(p.perfumes) && p.perfumes.length ? p.perfumes : JSON.parse(JSON.stringify(DEFAULT_PERFUMES)),
+                        agents: Array.isArray(p.agents) ? p.agents : [],
+                        purchases: Array.isArray(p.purchases) ? p.purchases : [],
+                        sales: Array.isArray(p.sales) ? p.sales : [],
+                        expenses: Array.isArray(p.expenses) ? p.expenses : [],
+                        fixed: Array.isArray(p.fixed) ? p.fixed : []
                     };
                 }
             } catch (e) {}
             return {
                 perfumes: JSON.parse(JSON.stringify(DEFAULT_PERFUMES)),
-                purchases: [],
-                sales: [],
-                expenses: [],
-                fixed: []
+                agents: [], purchases: [], sales: [], expenses: [], fixed: []
             };
         }
-
-        function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        }
+        function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
         // ===== LOGIN / LOGOUT =====
-        function login() {
-            const pin = document.getElementById("pin-input").value.trim();
-            const err = document.getElementById("login-error");
-            if (pin === OWNER_PIN) {
-                role = "owner";
-            } else if (pin === STAFF_PIN) {
-                role = "staff";
-            } else {
-                err.style.display = "block";
+        function togglePass(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === "password" ? "text" : "password";
+        }
+
+        function doLogin() {
+            const idVal = document.getElementById("login-id").value.trim().toLowerCase();
+            const passVal = document.getElementById("login-pass").value;
+            const err = document.getElementById("login-err");
+
+            state = loadState(); // fresh read
+
+            if (idVal === OWNER_ID.toLowerCase() && passVal === OWNER_PASS) {
+                currentRole = "owner";
+                currentAgent = null;
+                err.style.display = "none";
+                document.getElementById("login-screen").classList.add("hidden");
+                document.getElementById("agent-app").classList.add("hidden");
+                document.getElementById("owner-app").classList.remove("hidden");
+                initOwnerDefaults();
+                switchOwnerTab("hisab");
                 return;
             }
-            err.style.display = "none";
-            document.getElementById("login-screen").style.display = "none";
-            document.getElementById("app").style.display = "block";
-            document.getElementById("role-badge").innerText = role === "owner" ? "Owner" : "Staff";
 
-            // Apply role visibility
-            document.querySelectorAll(".owner-only").forEach(el => {
-                el.classList.toggle("hidden", role !== "owner");
-            });
-            document.getElementById("btn-tab-pnl").classList.toggle("hidden", role !== "owner");
-            document.getElementById("btn-tab-backup").classList.toggle("hidden", role !== "owner");
-
-            // Init defaults
-            const today = getLocalDate(0);
-            document.getElementById("pnl-date").value = today;
-            document.getElementById("pnl-month").value = today.slice(0, 7);
-            document.getElementById("sale-date").value = today;
-            document.getElementById("pur-date").value = today;
-            document.getElementById("exp-date").value = today;
-            if (role === "staff") {
-                document.getElementById("sale-filter-date").value = today;
-                document.getElementById("exp-filter-date").value = today;
-            } else {
-                document.getElementById("sale-filter-date").value = "";
-                document.getElementById("exp-filter-date").value = "";
+            const ag = state.agents.find(a => a.active !== false && a.username.toLowerCase() === idVal && a.password === passVal);
+            if (ag) {
+                currentRole = "agent";
+                currentAgent = ag;
+                err.style.display = "none";
+                document.getElementById("login-screen").classList.add("hidden");
+                document.getElementById("owner-app").classList.add("hidden");
+                document.getElementById("agent-app").classList.remove("hidden");
+                document.getElementById("ag-hdr-name").textContent = ag.name;
+                document.getElementById("a-filter-date").value = getToday();
+                switchAgentTab("entry");
+                return;
             }
 
-            renderAll();
-            if (role === "owner") {
-                switchTab("tab-pnl", document.getElementById("btn-tab-pnl"));
-            } else {
-                switchTab("tab-sale", document.getElementById("btn-tab-sale"));
-            }
+            err.style.display = "block";
         }
 
         function logout() {
-            role = "";
-            document.getElementById("pin-input").value = "";
-            document.getElementById("app").style.display = "none";
-            document.getElementById("login-screen").style.display = "flex";
+            currentRole = "";
+            currentAgent = null;
+            document.getElementById("login-pass").value = "";
+            document.getElementById("owner-app").classList.add("hidden");
+            document.getElementById("agent-app").classList.add("hidden");
+            document.getElementById("login-screen").classList.remove("hidden");
+            closeModal("modal-agent-detail");
+            closeModal("modal-edit-agent");
+            closeModal("modal-edit-perf");
         }
 
-        function switchTab(tabId, btnEl) {
-            document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-            document.getElementById(tabId).classList.add("active");
-            if (btnEl) btnEl.classList.add("active");
-            renderAll();
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+        // ===== COMMON HELPERS =====
+        function getMonthlyFixedTotal() {
+            const sal = state.agents.filter(a => a.active !== false).reduce((s, a) => s + (Number(a.salary) || 0), 0);
+            const other = state.fixed.reduce((s, f) => s + (Number(f.monthlyAmount) || 0), 0);
+            return sal + other;
         }
 
-        function renderAll() {
-            populatePerfumeSelects();
-            renderStock();
-            renderSales();
-            renderExpenses();
-            if (role === "owner") {
-                renderPurchases();
-                renderFixed();
-                renderPnL();
+        function selectPay(who, mode, btn) {
+            if (who === "owner") {
+                ownerPayMode = mode;
+                document.querySelectorAll("#o-pay-pills .pay-pill").forEach(b => b.classList.remove("active"));
+            } else {
+                agentPayMode = mode;
+                document.querySelectorAll("#a-pay-pills .pay-pill").forEach(b => b.classList.remove("active"));
             }
+            btn.classList.add("active");
         }
 
-        // ===== PERFUMES & STOCK =====
-        function populatePerfumeSelects() {
-            const saleSel = document.getElementById("sale-perfume");
-            const purSel = document.getElementById("pur-perfume");
-            const prevSale = saleSel.value;
-            const prevPur = purSel.value;
+        function recordSale(agentId, agentName, perfumeId, qty, totalSale, paymentMode, note, date) {
+            const p = state.perfumes.find(x => x.id === perfumeId);
+            if (!p) { toast("Perfume chunein!", true); return false; }
+            if (isNaN(qty) || qty < 1) { toast("Kam se kam 1 bottle daalein!", true); return false; }
+            if (qty > p.stock) { toast(`${p.name} ki sirf ${p.stock} bottles bachi hain!`, true); return false; }
+            if (isNaN(totalSale) || totalSale < 0) { toast("Sahi ₹ amount daalein!", true); return false; }
 
-            saleSel.innerHTML = data.perfumes.map(p =>
-                `<option value="${esc(p.id)}">${esc(p.name)} (${p.stock} bachi)</option>`
-            ).join("");
-            purSel.innerHTML = data.perfumes.map(p =>
-                `<option value="${esc(p.id)}">${esc(p.name)}</option>`
-            ).join("");
-
-            if (prevSale && data.perfumes.some(p => p.id === prevSale)) saleSel.value = prevSale;
-            if (prevPur && data.perfumes.some(p => p.id === prevPur)) purSel.value = prevPur;
-            onSalePerfumeChange();
+            const costAtSale = Number(p.avgCost) || 0;
+            p.stock -= qty;
+            state.sales.unshift({
+                id: uid("s"), date, agentId, agentName,
+                perfumeId: p.id, perfumeName: p.name,
+                qty, totalSale, costAtSale, cogs: qty * costAtSale,
+                paymentMode, note: note || ""
+            });
+            saveState();
+            return p;
         }
 
-        function renderStock() {
-            const grid = document.getElementById("perfumes-grid");
-            let totalQty = 0, totalVal = 0, lowCount = 0;
+        // ===== OWNER FUNCTIONS =====
+        function initOwnerDefaults() {
+            const t = getToday();
+            document.getElementById("o-date").value = t;
+            document.getElementById("o-month").value = t.slice(0, 7);
+            document.getElementById("pur-date").value = t;
+            document.getElementById("o-sale-date").value = t;
+            document.getElementById("o-exp-date").value = t;
+            document.getElementById("o-exp-filter").value = "";
+        }
 
-            grid.innerHTML = data.perfumes.map(p => {
-                totalQty += p.stock;
-                totalVal += p.stock * p.avgCost;
-                if (p.stock <= 5) lowCount++;
-                const badge = p.stock <= 5
-                    ? `<span class="badge badge-low">${p.stock === 0 ? "Out of Stock" : "Low Stock"}</span>`
-                    : `<span class="badge badge-ok">In Stock</span>`;
+        function switchOwnerTab(tab) {
+            if (currentRole !== "owner") return;
+            ["hisab", "stock", "agents", "kharcha"].forEach(k => {
+                document.getElementById("o-tab-" + k).classList.toggle("hidden", k !== tab);
+                document.getElementById("o-btn-" + k).classList.toggle("active", k === tab);
+            });
+            renderOwnerAll();
+        }
 
-                const ownerBits = role === "owner" ? `
-                    <div style="font-size:12px; color:var(--muted);">Avg Kharid Rate: <b style="color:var(--gold-light);">${rs(p.avgCost)}</b></div>
-                    <div style="font-size:12px; color:var(--muted);">Stock Value: <b style="color:#fff;">${rs(p.stock * p.avgCost)}</b></div>
-                    <button class="btn btn-dark btn-sm" style="margin-top:6px;" onclick="openEditModal('${esc(p.id)}')">✏️ Edit Stock / Cost</button>
-                ` : "";
+        function setOwnerDate(offset) {
+            document.getElementById("o-date").value = getToday(offset);
+            syncOwnerMonth();
+            renderOwnerAll();
+        }
 
-                return `
-                    <div class="stock-item">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <div class="stock-name">${esc(p.name)}</div>
-                            ${badge}
+        function syncOwnerMonth() {
+            const d = document.getElementById("o-date").value;
+            if (d && d.length >= 7) document.getElementById("o-month").value = d.slice(0, 7);
+        }
+
+        function renderOwnerAll() {
+            if (currentRole !== "owner") return;
+            renderOwnerHisab();
+            renderOwnerStock();
+            renderOwnerAgents();
+            renderOwnerFixed();
+            renderOwnerExpenses();
+        }
+
+        function renderOwnerHisab() {
+            const selDate = document.getElementById("o-date").value || getToday();
+            const selMonth = document.getElementById("o-month").value || selDate.slice(0, 7);
+            const fixedMonthly = getMonthlyFixedTotal();
+            const dFixed = fixedMonthly / daysInMonth(selDate.slice(0, 7));
+
+            // Day
+            const ds = state.sales.filter(s => s.date === selDate);
+            const de = state.expenses.filter(e => e.date === selDate);
+            const dRev = ds.reduce((a, b) => a + b.totalSale, 0);
+            const dQty = ds.reduce((a, b) => a + b.qty, 0);
+            const dCogs = ds.reduce((a, b) => a + b.cogs, 0);
+            const dExp = de.reduce((a, b) => a + b.amount, 0);
+            const dNet = (dRev - dCogs) - dExp - dFixed;
+
+            document.getElementById("o-d-sales").textContent = rs(dRev);
+            document.getElementById("o-d-qty").textContent = dQty;
+            document.getElementById("o-d-cogs").textContent = rs(dCogs);
+            document.getElementById("o-d-exp").textContent = rs(dExp);
+            document.getElementById("o-d-fixed").textContent = rs(dFixed);
+
+            const db = document.getElementById("o-d-net-box");
+            db.className = "net-box " + (dNet >= 0 ? "net-profit" : "net-loss");
+            document.getElementById("o-d-net-lbl").textContent = `${selDate} ka ${dNet >= 0 ? "Net Profit" : "Net Loss"}`;
+            document.getElementById("o-d-net").textContent = rs(dNet);
+
+            // Month
+            const ms = state.sales.filter(s => s.date.startsWith(selMonth));
+            const me = state.expenses.filter(e => e.date.startsWith(selMonth));
+            const mRev = ms.reduce((a, b) => a + b.totalSale, 0);
+            const mQty = ms.reduce((a, b) => a + b.qty, 0);
+            const mCogs = ms.reduce((a, b) => a + b.cogs, 0);
+            const mExp = me.reduce((a, b) => a + b.amount, 0);
+            const mNet = (mRev - mCogs) - mExp - fixedMonthly;
+
+            document.getElementById("o-m-title").textContent = `📆 ${selMonth} Total`;
+            document.getElementById("o-m-sales").textContent = rs(mRev);
+            document.getElementById("o-m-qty").textContent = mQty;
+            document.getElementById("o-m-cogs").textContent = rs(mCogs);
+            document.getElementById("o-m-exp").textContent = rs(mExp);
+            document.getElementById("o-m-fixed").textContent = rs(fixedMonthly);
+            document.getElementById("o-m-cash").textContent = rs(ms.filter(x => x.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0));
+            document.getElementById("o-m-upi").textContent = rs(ms.filter(x => x.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0));
+            document.getElementById("o-m-cod").textContent = rs(ms.filter(x => x.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0));
+
+            const mb = document.getElementById("o-m-net-box");
+            mb.className = "net-box " + (mNet >= 0 ? "net-profit" : "net-loss");
+            document.getElementById("o-m-net-lbl").textContent = `${selMonth} ka ${mNet >= 0 ? "Total Profit" : "Total Loss"}`;
+            document.getElementById("o-m-net").textContent = rs(mNet);
+
+            // Agent-wise cards for selected date
+            document.getElementById("o-ag-date-lbl").textContent = selDate;
+            const list = document.getElementById("o-agent-summary-list");
+            const ids = new Map();
+            state.agents.filter(a => a.active !== false).forEach(a => ids.set(a.id, a.name));
+            ds.forEach(s => { if (!ids.has(s.agentId)) ids.set(s.agentId, s.agentName + (s.agentId === "owner" ? "" : " (Old)")); });
+            de.forEach(e => { if (!ids.has(e.agentId)) ids.set(e.agentId, e.agentName + (e.agentId === "owner" ? "" : " (Old)")); });
+
+            if (!ids.size) {
+                list.innerHTML = `<div class="empty">Abhi koi agent add nahi hai. "Agents" tab mein ja kar add karein.</div>`;
+                return;
+            }
+
+            let html = "";
+            ids.forEach((name, aid) => {
+                const as = ds.filter(s => s.agentId === aid);
+                const ae = de.filter(e => e.agentId === aid);
+                const qty = as.reduce((a, b) => a + b.qty, 0);
+                const rev = as.reduce((a, b) => a + b.totalSale, 0);
+                const cash = as.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
+                const upi = as.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
+                const exp = ae.reduce((a, b) => a + b.amount, 0);
+                const hand = cash - exp;
+                html += `
+                    <div class="item-card" style="cursor:pointer;" onclick="openAgentDetail('${esc(aid)}', '${esc(selDate)}')">
+                        <div class="item-top">
+                            <div>
+                                <div class="item-title">${esc(name)}</div>
+                                <div class="item-meta">
+                                    Bottles: <b>${qty}</b> | Bikri: <b class="txt-green">${rs(rev)}</b><br>
+                                    Cash: ${rs(cash)} | UPI: ${rs(upi)} | Kharcha: <span class="txt-red">${rs(exp)}</span>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:10px; color:var(--muted);">Cash Dena</div>
+                                <div class="txt-gold" style="font-size:16px;">${rs(hand)}</div>
+                            </div>
                         </div>
-                        <div style="font-size:11px; color:var(--muted);">${esc(p.size || "100ml EDP")}</div>
-                        <div class="stock-qty">${p.stock} <span style="font-size:13px; color:var(--muted); font-weight:500;">bottles</span></div>
-                        ${ownerBits}
                     </div>
                 `;
-            }).join("");
+            });
+            list.innerHTML = html;
+        }
 
-            if (role === "owner") {
-                document.getElementById("st-total-qty").innerText = totalQty;
-                document.getElementById("st-total-val").innerText = rs(totalVal);
-                document.getElementById("st-low-count").innerText = lowCount;
+        function renderOwnerStock() {
+            const opts = state.perfumes.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${p.stock})</option>`).join("");
+            const purSel = document.getElementById("pur-perfume");
+            const saleSel = document.getElementById("o-sale-perfume");
+            const pVal = purSel.value, sVal = saleSel.value;
+            purSel.innerHTML = opts;
+            saleSel.innerHTML = opts;
+            if (pVal && state.perfumes.some(p => p.id === pVal)) purSel.value = pVal;
+            if (sVal && state.perfumes.some(p => p.id === sVal)) saleSel.value = sVal;
+
+            document.getElementById("o-stock-grid").innerHTML = state.perfumes.map(p => `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${esc(p.name)}</div>
+                            <div class="item-meta">Bachi: <b style="color:${p.stock <= 5 ? 'var(--red)' : 'var(--green)'}; font-size:15px;">${p.stock} bottles</b> | Cost: <b class="txt-gold">${rs(p.avgCost)}/pc</b></div>
+                        </div>
+                        <button class="btn btn-dark btn-sm" onclick="openPerfumeModal('${esc(p.id)}')">✏️ Edit</button>
+                    </div>
+                </div>
+            `).join("");
+
+            const purList = document.getElementById("o-pur-list");
+            if (!state.purchases.length) {
+                purList.innerHTML = `<div class="empty">Abhi koi stock entry nahi hui hai.</div>`;
+                return;
             }
+            purList.innerHTML = state.purchases.slice(0, 20).map(pur => `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${esc(pur.perfumeName)} (+${pur.qty})</div>
+                            <div class="item-meta">${esc(pur.date)} | ${rs(pur.costPerUnit)}/pc | Total: <b>${rs(pur.totalCost)}</b></div>
+                        </div>
+                        <button class="btn btn-red btn-sm" onclick="deletePurchase('${esc(pur.id)}')">Delete</button>
+                    </div>
+                </div>
+            `).join("");
         }
 
-        function addNewPerfume() {
-            if (role !== "owner") return;
-            const name = document.getElementById("new-perfume-name").value.trim();
-            const size = document.getElementById("new-perfume-size").value.trim() || "100ml EDP";
-            if (!name) return alert("Perfume ka naam likhein!");
-            if (data.perfumes.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-                return alert("Ye perfume pehle se list mein hai!");
-            }
-            data.perfumes.push({ id: uid("p"), name, size, stock: 0, avgCost: 0 });
-            saveData();
-            document.getElementById("new-perfume-name").value = "";
-            renderAll();
-            alert("Naya perfume add ho gaya!");
-        }
-
-        function openEditModal(id) {
-            const p = data.perfumes.find(x => x.id === id);
-            if (!p) return;
-            document.getElementById("edit-perfume-id").value = p.id;
-            document.getElementById("edit-perfume-name").value = p.name;
-            document.getElementById("edit-perfume-stock").value = p.stock;
-            document.getElementById("edit-perfume-cost").value = Number(p.avgCost.toFixed(2));
-            document.getElementById("edit-modal").style.display = "flex";
-        }
-
-        function closeEditModal() {
-            document.getElementById("edit-modal").style.display = "none";
-        }
-
-        function savePerfumeEdit() {
-            const id = document.getElementById("edit-perfume-id").value;
-            const p = data.perfumes.find(x => x.id === id);
-            if (!p) return;
-            const name = document.getElementById("edit-perfume-name").value.trim();
-            const stock = parseInt(document.getElementById("edit-perfume-stock").value, 10);
-            const cost = parseFloat(document.getElementById("edit-perfume-cost").value);
-            if (!name || isNaN(stock) || stock < 0 || isNaN(cost) || cost < 0) {
-                return alert("Sahi naam, stock aur rate daalein!");
-            }
-            p.name = name;
-            p.stock = stock;
-            p.avgCost = cost;
-            saveData();
-            closeEditModal();
-            renderAll();
-        }
-
-        // ===== PURCHASES (STOCK IN) =====
-        function addPurchase() {
-            if (role !== "owner") return;
-            const date = document.getElementById("pur-date").value || getLocalDate(0);
-            const perfumeId = document.getElementById("pur-perfume").value;
+        function addStock() {
+            if (currentRole !== "owner") return;
+            const date = document.getElementById("pur-date").value || getToday();
+            const pid = document.getElementById("pur-perfume").value;
             const qty = parseInt(document.getElementById("pur-qty").value, 10);
             const cost = parseFloat(document.getElementById("pur-cost").value);
-            const note = document.getElementById("pur-note").value.trim();
-
-            const p = data.perfumes.find(x => x.id === perfumeId);
-            if (!p || isNaN(qty) || qty < 1 || isNaN(cost) || cost < 0) {
-                return alert("Sahi perfume, quantity aur kharid rate daalein!");
-            }
+            const p = state.perfumes.find(x => x.id === pid);
+            if (!p || isNaN(qty) || qty < 1 || isNaN(cost) || cost < 0) return toast("Sahi bottle aur rate daalein!", true);
 
             const oldVal = p.stock * p.avgCost;
-            const newQty = p.stock + qty;
-            p.avgCost = (oldVal + qty * cost) / newQty;
-            p.stock = newQty;
-
-            data.purchases.unshift({
-                id: uid("pur"),
-                date, perfumeId: p.id, perfumeName: p.name,
-                qty, costPerUnit: cost, totalCost: qty * cost, note
-            });
-            saveData();
+            p.stock += qty;
+            p.avgCost = (oldVal + qty * cost) / p.stock;
+            state.purchases.unshift({ id: uid("pur"), date, perfumeId: p.id, perfumeName: p.name, qty, costPerUnit: cost, totalCost: qty * cost });
+            saveState();
             document.getElementById("pur-qty").value = "";
             document.getElementById("pur-cost").value = "";
-            document.getElementById("pur-note").value = "";
-            renderAll();
-            alert(`${p.name} ke ${qty} bottles stock mein add ho gaye!`);
+            renderOwnerAll();
+            toast(`${p.name} +${qty} stock add hua ✅`);
         }
 
         function deletePurchase(id) {
-            if (role !== "owner") return;
-            const idx = data.purchases.findIndex(x => x.id === id);
+            if (currentRole !== "owner") return;
+            const idx = state.purchases.findIndex(x => x.id === id);
             if (idx === -1) return;
-            const pur = data.purchases[idx];
-            const p = data.perfumes.find(x => x.id === pur.perfumeId);
+            const pur = state.purchases[idx];
+            const p = state.perfumes.find(x => x.id === pur.perfumeId);
+            if (p && p.stock < pur.qty) return toast("Kuch bottles bik chuki hain, delete nahi ho sakta!", true);
+            if (!confirm("Ye stock entry delete karein?")) return;
             if (p) {
-                if (p.stock < pur.qty) {
-                    return alert("Ye entry delete nahi ho sakti kyunki isme se kuch bottles bik chuki hain. Pehle unki sale hatayein ya Edit Stock karein.");
-                }
                 const remQty = p.stock - pur.qty;
                 const remVal = Math.max(0, p.stock * p.avgCost - pur.totalCost);
                 p.stock = remQty;
                 p.avgCost = remQty > 0 ? remVal / remQty : 0;
             }
-            if (!confirm("Ye kharid entry delete karein aur stock minus karein?")) return;
-            data.purchases.splice(idx, 1);
-            saveData();
-            renderAll();
+            state.purchases.splice(idx, 1);
+            saveState();
+            renderOwnerAll();
+            toast("Stock entry delete hui");
         }
 
-        function renderPurchases() {
-            const tbody = document.getElementById("purchase-table-body");
-            if (!data.purchases.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="empty">Abhi koi kharid entry nahi hai.</td></tr>`;
+        function addPerfume() {
+            if (currentRole !== "owner") return;
+            const name = document.getElementById("new-perf-name").value.trim();
+            if (!name) return toast("Perfume ka naam likhein!", true);
+            if (state.perfumes.some(p => p.name.toLowerCase() === name.toLowerCase())) return toast("Ye perfume pehle se hai!", true);
+            state.perfumes.push({ id: uid("p"), name, stock: 0, avgCost: 0 });
+            saveState();
+            document.getElementById("new-perf-name").value = "";
+            renderOwnerAll();
+            toast("Naya perfume add hua ✅");
+        }
+
+        function openPerfumeModal(id) {
+            const p = state.perfumes.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById("ep-id").value = p.id;
+            document.getElementById("ep-name").value = p.name;
+            document.getElementById("ep-stock").value = p.stock;
+            document.getElementById("ep-cost").value = Number((p.avgCost || 0).toFixed(2));
+            document.getElementById("modal-edit-perf").style.display = "flex";
+        }
+
+        function savePerfumeEdit() {
+            if (currentRole !== "owner") return;
+            const p = state.perfumes.find(x => x.id === document.getElementById("ep-id").value);
+            if (!p) return;
+            const name = document.getElementById("ep-name").value.trim();
+            const stock = parseInt(document.getElementById("ep-stock").value, 10);
+            const cost = parseFloat(document.getElementById("ep-cost").value);
+            if (!name || isNaN(stock) || stock < 0 || isNaN(cost) || cost < 0) return toast("Sahi detail daalein!", true);
+            p.name = name; p.stock = stock; p.avgCost = cost;
+            saveState();
+            closeModal("modal-edit-perf");
+            renderOwnerAll();
+            toast("Stock update hua ✅");
+        }
+
+        function addOwnerSale() {
+            if (currentRole !== "owner") return;
+            const date = document.getElementById("o-sale-date").value || getToday();
+            const pid = document.getElementById("o-sale-perfume").value;
+            const qty = parseInt(document.getElementById("o-sale-qty").value, 10);
+            const amt = parseFloat(document.getElementById("o-sale-amt").value);
+            const p = recordSale("owner", "Owner (Direct)", pid, qty, amt, ownerPayMode, "Owner direct", date);
+            if (!p) return;
+            document.getElementById("o-sale-qty").value = "1";
+            document.getElementById("o-sale-amt").value = "";
+            renderOwnerAll();
+            toast(`Sale save! ${p.name} ab ${p.stock} bachi`);
+        }
+
+        // ===== OWNER AGENTS =====
+        function addAgent() {
+            if (currentRole !== "owner") return;
+            const name = document.getElementById("ag-name").value.trim();
+            const username = document.getElementById("ag-user").value.trim().toLowerCase();
+            const password = document.getElementById("ag-pass").value;
+            const salary = parseFloat(document.getElementById("ag-sal").value) || 0;
+
+            if (!name || !username || !password) return toast("Naam, ID aur Password zaroori hai!", true);
+            if (username === OWNER_ID.toLowerCase()) return toast("Ye ID Owner ka hai, dusra rakhein!", true);
+            if (state.agents.some(a => a.active !== false && a.username.toLowerCase() === username)) {
+                return toast("Ye Login ID pehle se bana hai!", true);
+            }
+            state.agents.push({ id: uid("ag"), name, username, password, salary, active: true });
+            saveState();
+            document.getElementById("ag-name").value = "";
+            document.getElementById("ag-user").value = "";
+            document.getElementById("ag-pass").value = "";
+            document.getElementById("ag-sal").value = "";
+            renderOwnerAll();
+            toast(`${name} add ho gaya ✅`);
+        }
+
+        function renderOwnerAgents() {
+            const box = document.getElementById("o-agents-list");
+            const active = state.agents.filter(a => a.active !== false);
+            if (!active.length) {
+                box.innerHTML = `<div class="empty">Abhi koi agent add nahi hai.</div>`;
                 return;
             }
-            tbody.innerHTML = data.purchases.map(pur => `
-                <tr>
-                    <td>${esc(pur.date)}</td>
-                    <td>${esc(pur.perfumeName)}</td>
-                    <td>${pur.qty}</td>
-                    <td>${rs(pur.costPerUnit)}</td>
-                    <td>${rs(pur.totalCost)}</td>
-                    <td>${esc(pur.note || "-")}</td>
-                    <td><button class="btn btn-red btn-sm" onclick="deletePurchase('${esc(pur.id)}')">Delete</button></td>
-                </tr>
-            `).join("");
-        }
-
-        // ===== SALES =====
-        function onSalePerfumeChange() {
-            const id = document.getElementById("sale-perfume").value;
-            const p = data.perfumes.find(x => x.id === id);
-            const hint = document.getElementById("sale-avail-hint");
-            if (!p) { hint.innerText = ""; return; }
-            hint.innerHTML = p.stock > 0
-                ? `Available Stock: <b style="color:#22c55e;">${p.stock} bottles</b>`
-                : `<b style="color:#ef4444;">Is perfume ka stock 0 hai! Pehle Owner se stock add karwayein.</b>`;
-            updateSalePreview();
-        }
-
-        function syncSaleFromUnit() {
-            const qty = parseInt(document.getElementById("sale-qty").value, 10) || 0;
-            const unit = parseFloat(document.getElementById("sale-unit-price").value);
-            if (!isNaN(unit) && qty > 0) {
-                document.getElementById("sale-total").value = (qty * unit).toFixed(2).replace(/\.00$/, "");
-            }
-            updateSalePreview();
-        }
-
-        function syncSaleFromTotal() {
-            const qty = parseInt(document.getElementById("sale-qty").value, 10) || 0;
-            const total = parseFloat(document.getElementById("sale-total").value);
-            if (!isNaN(total) && qty > 0) {
-                document.getElementById("sale-unit-price").value = (total / qty).toFixed(2).replace(/\.00$/, "");
-            }
-            updateSalePreview();
-        }
-
-        function updateSalePreview() {
-            const box = document.getElementById("sale-owner-preview");
-            if (role !== "owner") { box.classList.add("hidden"); return; }
-            const p = data.perfumes.find(x => x.id === document.getElementById("sale-perfume").value);
-            const qty = parseInt(document.getElementById("sale-qty").value, 10) || 0;
-            const total = parseFloat(document.getElementById("sale-total").value);
-            if (!p || qty < 1 || isNaN(total)) { box.classList.add("hidden"); return; }
-            const cogs = qty * p.avgCost;
-            const profit = total - cogs;
-            box.classList.remove("hidden");
-            box.innerHTML = `Laagat: <b>${rs(cogs)}</b> (${rs(p.avgCost)}/pc) | Estimated Profit: <b class="${profit >= 0 ? 'txt-green' : 'txt-red'}">${rs(profit)}</b>`;
-        }
-
-        function addSale() {
-            const date = document.getElementById("sale-date").value || getLocalDate(0);
-            const perfumeId = document.getElementById("sale-perfume").value;
-            const qty = parseInt(document.getElementById("sale-qty").value, 10);
-            const totalSale = parseFloat(document.getElementById("sale-total").value);
-            const paymentMode = document.getElementById("sale-pay-mode").value;
-            const staffName = document.getElementById("sale-staff").value.trim() || (role === "owner" ? "Owner" : "Staff");
-            const note = document.getElementById("sale-note").value.trim();
-
-            const p = data.perfumes.find(x => x.id === perfumeId);
-            if (!p) return alert("Perfume chunein!");
-            if (isNaN(qty) || qty < 1) return alert("Kam se kam 1 bottle daalein!");
-            if (qty > p.stock) return alert(`Stock kam hai! ${p.name} ki sirf ${p.stock} bottles bachi hain.`);
-            if (isNaN(totalSale) || totalSale < 0) return alert("Sahi bikri amount (₹) daalein!");
-
-            const costAtSale = p.avgCost;
-            const cogs = qty * costAtSale;
-            p.stock -= qty;
-
-            data.sales.unshift({
-                id: uid("sale"),
-                date, perfumeId: p.id, perfumeName: p.name,
-                qty, unitPrice: totalSale / qty, totalSale,
-                costAtSale, cogs, paymentMode, staffName, note
-            });
-            saveData();
-
-            document.getElementById("sale-qty").value = "1";
-            document.getElementById("sale-unit-price").value = "";
-            document.getElementById("sale-total").value = "";
-            document.getElementById("sale-note").value = "";
-            renderAll();
-            alert(`Sale save ho gayi! ${p.name} ki ab ${p.stock} bottles bachi hain.`);
-        }
-
-        function deleteSale(id) {
-            if (role !== "owner") return;
-            const idx = data.sales.findIndex(x => x.id === id);
-            if (idx === -1) return;
-            const s = data.sales[idx];
-            if (!confirm(`${s.perfumeName} (${s.qty} pc) ki ye sale delete karein? Stock wapas jud jayega.`)) return;
-            const p = data.perfumes.find(x => x.id === s.perfumeId);
-            if (p) p.stock += s.qty;
-            data.sales.splice(idx, 1);
-            saveData();
-            renderAll();
-        }
-
-        function renderSales() {
-            const filterDate = document.getElementById("sale-filter-date").value;
-            const list = filterDate ? data.sales.filter(s => s.date === filterDate) : data.sales;
-            const tbody = document.getElementById("sales-table-body");
-            const cols = role === "owner" ? 8 : 6;
-
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="${cols}" class="empty">Koi bikri entry nahi mili.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = list.map(s => {
-                const prof = s.totalSale - s.cogs;
-                const ownerCells = role === "owner" ? `
-                    <td class="${prof >= 0 ? 'txt-green' : 'txt-red'}">${rs(prof)}</td>
-                    <td><button class="btn btn-red btn-sm" onclick="deleteSale('${esc(s.id)}')">Delete</button></td>
-                ` : "";
+            const today = getToday();
+            box.innerHTML = active.map(a => {
+                const ts = state.sales.filter(s => s.agentId === a.id && s.date === today);
+                const qty = ts.reduce((x, y) => x + y.qty, 0);
                 return `
-                    <tr>
-                        <td>${esc(s.date)}</td>
-                        <td>${esc(s.perfumeName)}${s.note ? `<div style="font-size:11px;color:var(--muted);">${esc(s.note)}</div>` : ""}</td>
-                        <td>${s.qty}</td>
-                        <td><b>${rs(s.totalSale)}</b></td>
-                        <td>${esc(s.paymentMode)}</td>
-                        <td>${esc(s.staffName)}</td>
-                        ${ownerCells}
-                    </tr>
+                    <div class="item-card">
+                        <div class="item-top">
+                            <div>
+                                <div class="item-title">${esc(a.name)}</div>
+                                <div class="item-meta">
+                                    ID: <b style="color:#fff;">${esc(a.username)}</b> | Pass: <b style="color:#fff;">${esc(a.password)}</b><br>
+                                    Salary: <b class="txt-gold">${rs(a.salary)}/mahina</b> | Aaj becha: <b>${qty}</b>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn btn-gold btn-sm" onclick="openAgentDetail('${esc(a.id)}', '${today}')">📊 Hisab</button>
+                            <button class="btn btn-dark btn-sm" onclick="openEditAgent('${esc(a.id)}')">✏️ Edit</button>
+                            <button class="btn btn-red btn-sm" onclick="deleteAgent('${esc(a.id)}')">Hatayein</button>
+                        </div>
+                    </div>
                 `;
             }).join("");
         }
 
-        // ===== DAILY EXPENSES =====
-        function addExpense() {
-            const date = document.getElementById("exp-date").value || getLocalDate(0);
-            const category = document.getElementById("exp-cat").value;
-            const amount = parseFloat(document.getElementById("exp-amt").value);
-            const note = document.getElementById("exp-note").value.trim();
-
-            if (isNaN(amount) || amount <= 0) return alert("Sahi kharcha amount (₹) daalein!");
-
-            data.expenses.unshift({ id: uid("exp"), date, category, amount, note, addedBy: role });
-            saveData();
-            document.getElementById("exp-amt").value = "";
-            document.getElementById("exp-note").value = "";
-            renderAll();
-            alert("Kharcha save ho gaya!");
+        function openEditAgent(id) {
+            const a = state.agents.find(x => x.id === id);
+            if (!a) return;
+            document.getElementById("ea-id").value = a.id;
+            document.getElementById("ea-name").value = a.name;
+            document.getElementById("ea-user").value = a.username;
+            document.getElementById("ea-pass").value = a.password;
+            document.getElementById("ea-sal").value = a.salary || 0;
+            document.getElementById("modal-edit-agent").style.display = "flex";
         }
 
-        function deleteExpense(id) {
-            if (role !== "owner") return;
-            if (!confirm("Ye kharcha entry delete karein?")) return;
-            data.expenses = data.expenses.filter(x => x.id !== id);
-            saveData();
-            renderAll();
-        }
-
-        function renderExpenses() {
-            const filterDate = document.getElementById("exp-filter-date").value;
-            const list = filterDate ? data.expenses.filter(e => e.date === filterDate) : data.expenses;
-            const total = list.reduce((sum, e) => sum + e.amount, 0);
-            document.getElementById("exp-total-label").innerText = rs(total);
-
-            const tbody = document.getElementById("expenses-table-body");
-            const cols = role === "owner" ? 5 : 4;
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="${cols}" class="empty">Koi kharcha entry nahi mili.</td></tr>`;
-                return;
+        function saveAgentEdit() {
+            if (currentRole !== "owner") return;
+            const id = document.getElementById("ea-id").value;
+            const a = state.agents.find(x => x.id === id);
+            if (!a) return;
+            const name = document.getElementById("ea-name").value.trim();
+            const username = document.getElementById("ea-user").value.trim().toLowerCase();
+            const password = document.getElementById("ea-pass").value;
+            const salary = parseFloat(document.getElementById("ea-sal").value) || 0;
+            if (!name || !username || !password) return toast("Naam, ID, Password zaroori!", true);
+            if (username === OWNER_ID.toLowerCase()) return toast("Ye ID Owner ka hai!", true);
+            if (state.agents.some(x => x.id !== id && x.active !== false && x.username.toLowerCase() === username)) {
+                return toast("Ye ID kisi aur agent ke paas hai!", true);
             }
-            tbody.innerHTML = list.map(e => `
-                <tr>
-                    <td>${esc(e.date)}</td>
-                    <td>${esc(e.category)}</td>
-                    <td>${esc(e.note || "-")}</td>
-                    <td class="txt-red">${rs(e.amount)}</td>
-                    ${role === "owner" ? `<td><button class="btn btn-red btn-sm" onclick="deleteExpense('${esc(e.id)}')">Delete</button></td>` : ""}
-                </tr>
-            `).join("");
+            a.name = name; a.username = username; a.password = password; a.salary = salary;
+            saveState();
+            closeModal("modal-edit-agent");
+            renderOwnerAll();
+            toast("Agent update hua ✅");
         }
 
-        // ===== FIXED MONTHLY EXPENSES (SALARY, RENT, LIGHT) =====
+        function deleteAgent(id) {
+            if (currentRole !== "owner") return;
+            const a = state.agents.find(x => x.id === id);
+            if (!a) return;
+            if (!confirm(`${a.name} ko hatayein? (Iska purana hisab safe rahega, par ye login nahi kar payega.)`)) return;
+            a.active = false;
+            saveState();
+            renderOwnerAll();
+            toast("Agent hata diya gaya");
+        }
+
+        // ===== OWNER KHARCHA & FIXED =====
         function addFixed() {
-            if (role !== "owner") return;
+            if (currentRole !== "owner") return;
             const title = document.getElementById("fix-title").value.trim();
-            const category = document.getElementById("fix-cat").value;
-            const monthlyAmount = parseFloat(document.getElementById("fix-amt").value);
-            if (!title || isNaN(monthlyAmount) || monthlyAmount <= 0) {
-                return alert("Naam aur sahi monthly amount (₹) daalein!");
-            }
-            data.fixed.push({ id: uid("fix"), title, category, monthlyAmount });
-            saveData();
+            const amt = parseFloat(document.getElementById("fix-amt").value);
+            if (!title || isNaN(amt) || amt <= 0) return toast("Sahi naam aur amount daalein!", true);
+            state.fixed.push({ id: uid("fix"), title, monthlyAmount: amt });
+            saveState();
             document.getElementById("fix-title").value = "";
             document.getElementById("fix-amt").value = "";
-            renderAll();
+            renderOwnerAll();
+            toast("Fixed kharcha add hua ✅");
         }
 
         function deleteFixed(id) {
-            if (role !== "owner") return;
-            if (!confirm("Ye fixed monthly kharcha hatayein?")) return;
-            data.fixed = data.fixed.filter(x => x.id !== id);
-            saveData();
-            renderAll();
+            if (currentRole !== "owner" || !confirm("Ye fixed kharcha hatayein?")) return;
+            state.fixed = state.fixed.filter(x => x.id !== id);
+            saveState();
+            renderOwnerAll();
         }
 
-        function renderFixed() {
-            const total = data.fixed.reduce((sum, f) => sum + f.monthlyAmount, 0);
-            const ym = document.getElementById("pnl-month").value || getLocalDate(0).slice(0, 7);
-            const days = daysInMonth(ym);
-            document.getElementById("fix-monthly-total").innerText = rs(total);
-            document.getElementById("fix-days-label").innerText = days;
-            document.getElementById("fix-daily-share").innerText = rs(total / days) + "/din";
+        function renderOwnerFixed() {
+            document.getElementById("o-fix-total").textContent = rs(getMonthlyFixedTotal());
+            const box = document.getElementById("o-fix-list");
+            const activeAgents = state.agents.filter(a => a.active !== false);
+            let html = activeAgents.map(a => `
+                <div class="item-card" style="padding:10px 12px;">
+                    <div class="item-top">
+                        <div><b>${esc(a.name)}</b> <span style="font-size:11px; color:var(--muted);">(Salary - Agents tab se edit)</span></div>
+                        <div class="txt-gold">${rs(a.salary)}</div>
+                    </div>
+                </div>
+            `).join("");
+            html += state.fixed.map(f => `
+                <div class="item-card" style="padding:10px 12px;">
+                    <div class="item-top" style="align-items:center;">
+                        <div><b>${esc(f.title)}</b></div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <span class="txt-gold">${rs(f.monthlyAmount)}</span>
+                            <button class="btn btn-red btn-sm" onclick="deleteFixed('${esc(f.id)}')">✕</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+            box.innerHTML = html || `<div class="empty">Abhi koi kiraya, light bill ya salary nahi hai.</div>`;
+        }
 
-            const tbody = document.getElementById("fixed-table-body");
-            if (!data.fixed.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="empty">Abhi koi salary, kiraya ya light bill add nahi hai.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = data.fixed.map(f => `
-                <tr>
-                    <td>${esc(f.title)}</td>
-                    <td>${esc(f.category)}</td>
-                    <td class="txt-gold">${rs(f.monthlyAmount)}</td>
-                    <td><button class="btn btn-red btn-sm" onclick="deleteFixed('${esc(f.id)}')">Delete</button></td>
-                </tr>
+        function addOwnerExpense() {
+            if (currentRole !== "owner") return;
+            const date = document.getElementById("o-exp-date").value || getToday();
+            const amt = parseFloat(document.getElementById("o-exp-amt").value);
+            const cat = document.getElementById("o-exp-cat").value;
+            const note = document.getElementById("o-exp-note").value.trim();
+            if (isNaN(amt) || amt <= 0) return toast("Sahi ₹ amount daalein!", true);
+            state.expenses.unshift({ id: uid("e"), date, agentId: "owner", agentName: "Owner", category: cat, amount: amt, note });
+            saveState();
+            document.getElementById("o-exp-amt").value = "";
+            document.getElementById("o-exp-note").value = "";
+            renderOwnerAll();
+            toast("Kharcha save hua ✅");
+        }
+
+        function deleteExpense(id) {
+            if (currentRole !== "owner" || !confirm("Ye kharcha delete karein?")) return;
+            state.expenses = state.expenses.filter(x => x.id !== id);
+            saveState();
+            renderOwnerAll();
+            if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
+            toast("Kharcha delete hua");
+        }
+
+        function deleteSale(id) {
+            if (currentRole !== "owner") return;
+            const idx = state.sales.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const s = state.sales[idx];
+            if (!confirm(`${s.perfumeName} (${s.qty} pc) delete karein? Stock wapas jud jayega.`)) return;
+            const p = state.perfumes.find(x => x.id === s.perfumeId);
+            if (p) p.stock += s.qty;
+            state.sales.splice(idx, 1);
+            saveState();
+            renderOwnerAll();
+            if (document.getElementById("modal-agent-detail").style.display === "flex") renderAgentDetail();
+            toast("Sale delete hui, stock wapas jud gaya");
+        }
+
+        function renderOwnerExpenses() {
+            const fd = document.getElementById("o-exp-filter").value;
+            const list = fd ? state.expenses.filter(e => e.date === fd) : state.expenses;
+            const box = document.getElementById("o-exp-list");
+            if (!list.length) { box.innerHTML = `<div class="empty">Koi kharcha entry nahi hai.</div>`; return; }
+            box.innerHTML = list.map(e => `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${esc(e.category)} — <span class="txt-red">${rs(e.amount)}</span></div>
+                            <div class="item-meta">${esc(e.date)} | <b>${esc(e.agentName)}</b>${e.note ? " | " + esc(e.note) : ""}</div>
+                        </div>
+                        <button class="btn btn-red btn-sm" onclick="deleteExpense('${esc(e.id)}')">Delete</button>
+                    </div>
+                </div>
             `).join("");
         }
 
-        // ===== DAILY & MONTHLY P&L =====
-        function setPnlOffset(offset) {
-            document.getElementById("pnl-date").value = getLocalDate(offset);
-            syncMonthFromDate();
-            renderPnL();
+        // ===== OWNER: ONE AGENT DETAIL MODAL =====
+        function openAgentDetail(agentId, dateVal) {
+            if (currentRole !== "owner") return;
+            detailAgentId = agentId;
+            document.getElementById("md-ag-date").value = dateVal || "";
+            const ag = state.agents.find(a => a.id === agentId);
+            const title = agentId === "owner" ? "Owner (Direct) Hisab" : (ag ? ag.name + " ka Hisab" : "Purana Agent Hisab");
+            document.getElementById("md-ag-title").textContent = title;
+            renderAgentDetail();
+            document.getElementById("modal-agent-detail").style.display = "flex";
         }
 
-        function syncMonthFromDate() {
-            const d = document.getElementById("pnl-date").value;
-            if (d && d.length >= 7) {
-                document.getElementById("pnl-month").value = d.slice(0, 7);
-            }
+        function renderAgentDetail() {
+            const fd = document.getElementById("md-ag-date").value;
+            const sales = state.sales.filter(s => s.agentId === detailAgentId && (!fd || s.date === fd));
+            const exps = state.expenses.filter(e => e.agentId === detailAgentId && (!fd || e.date === fd));
+            const rev = sales.reduce((a, b) => a + b.totalSale, 0);
+            const qty = sales.reduce((a, b) => a + b.qty, 0);
+            const cash = sales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
+            const upi = sales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
+            const cod = sales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0);
+            const exp = exps.reduce((a, b) => a + b.amount, 0);
+            const prof = sales.reduce((a, b) => a + (b.totalSale - b.cogs), 0);
+
+            document.getElementById("md-ag-summary").innerHTML = `
+                <div class="kpi-grid">
+                    <div class="kpi"><div class="kpi-lbl">Bikri (${qty} pc)</div><div class="kpi-val txt-green">${rs(rev)}</div></div>
+                    <div class="kpi"><div class="kpi-lbl">Profit (Before Exp)</div><div class="kpi-val txt-gold">${rs(prof)}</div></div>
+                </div>
+                <div class="split-line">Cash ${rs(cash)} | UPI ${rs(upi)} | COD ${rs(cod)} | Kharcha ${rs(exp)}</div>
+                <div class="handover-box"><div class="lbl">Cash Dena Hai</div><div class="big">${rs(cash - exp)}</div></div>
+            `;
+            document.getElementById("md-ag-sales").innerHTML = sales.length ? sales.map(s => `
+                <div class="item-card" style="padding:10px;">
+                    <div class="item-top">
+                        <div>
+                            <b>${esc(s.perfumeName)}</b> × ${s.qty} — <span class="txt-green">${rs(s.totalSale)}</span>
+                            <div class="item-meta">${esc(s.date)} | ${esc(s.paymentMode)} | Profit: ${rs(s.totalSale - s.cogs)}${s.note ? " | " + esc(s.note) : ""}</div>
+                        </div>
+                        <button class="btn btn-red btn-sm" onclick="deleteSale('${esc(s.id)}')">✕</button>
+                    </div>
+                </div>
+            `).join("") : `<div class="empty">Koi sale nahi mili.</div>`;
+            document.getElementById("md-ag-exps").innerHTML = exps.length ? exps.map(e => `
+                <div class="item-card" style="padding:10px;">
+                    <div class="item-top">
+                        <div>
+                            <b>${esc(e.category)}</b> — <span class="txt-red">${rs(e.amount)}</span>
+                            <div class="item-meta">${esc(e.date)}${e.note ? " | " + esc(e.note) : ""}</div>
+                        </div>
+                        <button class="btn btn-red btn-sm" onclick="deleteExpense('${esc(e.id)}')">✕</button>
+                    </div>
+                </div>
+            `).join("") : `<div class="empty">Koi kharcha nahi mila.</div>`;
         }
 
-        function renderPnL() {
-            const selDate = document.getElementById("pnl-date").value || getLocalDate(0);
-            const selMonth = document.getElementById("pnl-month").value || selDate.slice(0, 7);
-            const days = daysInMonth(selMonth);
-            const fixedMonthly = data.fixed.reduce((s, f) => s + f.monthlyAmount, 0);
-            const fixedDailyShareForSelDate = fixedMonthly / daysInMonth(selDate.slice(0, 7));
-
-            // Selected Day
-            const dSales = data.sales.filter(s => s.date === selDate);
-            const dExps = data.expenses.filter(e => e.date === selDate);
-            const dRev = dSales.reduce((s, x) => s + x.totalSale, 0);
-            const dQty = dSales.reduce((s, x) => s + x.qty, 0);
-            const dCogs = dSales.reduce((s, x) => s + x.cogs, 0);
-            const dGross = dRev - dCogs;
-            const dDailyExp = dExps.reduce((s, x) => s + x.amount, 0);
-            const dNet = dGross - dDailyExp - fixedDailyShareForSelDate;
-
-            document.getElementById("d-sales").innerText = rs(dRev);
-            document.getElementById("d-qty").innerText = dQty;
-            document.getElementById("d-cogs").innerText = rs(dCogs);
-            document.getElementById("d-gross").innerText = rs(dGross);
-            document.getElementById("d-daily-exp").innerText = rs(dDailyExp);
-            document.getElementById("d-fixed-share").innerText = rs(fixedDailyShareForSelDate);
-            document.getElementById("d-fixed-note").innerText = `${rs(fixedMonthly)} ÷ ${daysInMonth(selDate.slice(0, 7))} din`;
-
-            const dCard = document.getElementById("d-net-card");
-            dCard.className = "net-banner " + (dNet >= 0 ? "net-profit" : "net-loss");
-            document.getElementById("d-net-label").innerText = `${selDate} ka ${dNet >= 0 ? "NET PROFIT" : "NET LOSS"}`;
-            document.getElementById("d-net").innerText = rs(dNet);
-            document.getElementById("d-formula-box").innerText =
-                `Calculation: Gross (${rs(dGross)}) − Rozana Kharcha (${rs(dDailyExp)}) − Salary/Rent/Light Hissa (${rs(fixedDailyShareForSelDate)}) = ${rs(dNet)}`;
-
-            // Selected Month
-            const mSales = data.sales.filter(s => s.date.startsWith(selMonth));
-            const mExps = data.expenses.filter(e => e.date.startsWith(selMonth));
-            const mRev = mSales.reduce((s, x) => s + x.totalSale, 0);
-            const mQty = mSales.reduce((s, x) => s + x.qty, 0);
-            const mCogs = mSales.reduce((s, x) => s + x.cogs, 0);
-            const mGross = mRev - mCogs;
-            const mDailyExp = mExps.reduce((s, x) => s + x.amount, 0);
-            const mNet = mGross - mDailyExp - fixedMonthly;
-
-            document.getElementById("m-title").innerText = `📆 ${selMonth} ka Total Hisab`;
-            document.getElementById("m-sales").innerText = rs(mRev);
-            document.getElementById("m-qty").innerText = mQty;
-            document.getElementById("m-cogs").innerText = rs(mCogs);
-            document.getElementById("m-gross").innerText = rs(mGross);
-            document.getElementById("m-daily-exp").innerText = rs(mDailyExp);
-            document.getElementById("m-fixed").innerText = rs(fixedMonthly);
-
-            const cash = mSales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
-            const upi = mSales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
-            const cod = mSales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0);
-            document.getElementById("m-pay-cash").innerText = rs(cash);
-            document.getElementById("m-pay-upi").innerText = rs(upi);
-            document.getElementById("m-pay-cod").innerText = rs(cod);
-
-            const mCard = document.getElementById("m-net-card");
-            mCard.className = "net-banner " + (mNet >= 0 ? "net-profit" : "net-loss");
-            document.getElementById("m-net-label").innerText = `${selMonth} ka ${mNet >= 0 ? "TOTAL NET PROFIT" : "TOTAL NET LOSS"}`;
-            document.getElementById("m-net").innerText = rs(mNet);
-
-            // Date-wise table
-            const fixedShare = fixedMonthly / days;
-            const dateSet = new Set();
-            mSales.forEach(s => dateSet.add(s.date));
-            mExps.forEach(e => dateSet.add(e.date));
-            if (getLocalDate(0).startsWith(selMonth)) dateSet.add(getLocalDate(0));
-
-            const dates = Array.from(dateSet).sort().reverse();
-            const tbody = document.getElementById("daily-pnl-body");
-            if (!dates.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="empty">Is mahine abhi koi entry nahi hui hai.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = dates.map(dt => {
-                const ds = mSales.filter(s => s.date === dt);
-                const de = mExps.filter(e => e.date === dt);
-                const rev = ds.reduce((s, x) => s + x.totalSale, 0);
-                const qty = ds.reduce((s, x) => s + x.qty, 0);
-                const cogs = ds.reduce((s, x) => s + x.cogs, 0);
-                const exp = de.reduce((s, x) => s + x.amount, 0);
-                const net = (rev - cogs) - exp - fixedShare;
-                return `
-                    <tr>
-                        <td>${esc(dt)}</td>
-                        <td>${qty}</td>
-                        <td>${rs(rev)}</td>
-                        <td>${rs(cogs)}</td>
-                        <td>${rs(exp)}</td>
-                        <td>${rs(fixedShare)}</td>
-                        <td class="${net >= 0 ? 'txt-green' : 'txt-red'}">${rs(net)}</td>
-                    </tr>
-                `;
-            }).join("");
-
-            renderFixed();
+        // ===== AGENT FUNCTIONS (STRICTLY ISOLATED TO currentAgent.id) =====
+        function switchAgentTab(tab) {
+            if (currentRole !== "agent" || !currentAgent) return;
+            document.getElementById("a-tab-entry").classList.toggle("hidden", tab !== "entry");
+            document.getElementById("a-tab-hisab").classList.toggle("hidden", tab !== "hisab");
+            document.getElementById("a-btn-entry").classList.toggle("active", tab === "entry");
+            document.getElementById("a-btn-hisab").classList.toggle("active", tab === "hisab");
+            renderAgentAll();
         }
 
-        // ===== EXPORT & BACKUP =====
-        function csvCell(v) {
-            return `"${String(v ?? "").replace(/"/g, '""')}"`;
+        function stepAgentQty(delta) {
+            const el = document.getElementById("a-sale-qty");
+            let v = (parseInt(el.value, 10) || 1) + delta;
+            if (v < 1) v = 1;
+            el.value = v;
         }
 
-        function downloadFile(filename, content, mime) {
-            const blob = new Blob([content], { type: mime });
+        function selectAgentCat(cat, btn) {
+            agentExpCat = cat;
+            document.querySelectorAll("#a-cat-pills .cat-pill").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function renderAgentAll() {
+            if (currentRole !== "agent" || !currentAgent) return;
+            state = loadState();
+            const sel = document.getElementById("a-sale-perfume");
+            const prev = sel.value;
+            sel.innerHTML = state.perfumes.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${p.stock} bachi)</option>`).join("");
+            if (prev && state.perfumes.some(p => p.id === prev)) sel.value = prev;
+            updateAgentAvail();
+
+            // Stock pills (ONLY count, NO cost price)
+            document.getElementById("a-stock-pills").innerHTML = state.perfumes.map(p =>
+                `<div class="sp ${p.stock <= 5 ? 'low' : ''}">${esc(p.name)}: <b>${p.stock}</b></div>`
+            ).join("");
+
+            // Today's stats strictly for currentAgent
+            const today = getToday();
+            const ts = state.sales.filter(s => s.agentId === currentAgent.id && s.date === today);
+            const te = state.expenses.filter(e => e.agentId === currentAgent.id && e.date === today);
+            document.getElementById("a-top-sales").textContent = rs(ts.reduce((a, b) => a + b.totalSale, 0));
+            document.getElementById("a-top-qty").textContent = ts.reduce((a, b) => a + b.qty, 0);
+            document.getElementById("a-top-exp").textContent = rs(te.reduce((a, b) => a + b.amount, 0));
+
+            renderAgentHisab();
+        }
+
+        function updateAgentAvail() {
+            const p = state.perfumes.find(x => x.id === document.getElementById("a-sale-perfume").value);
+            const el = document.getElementById("a-sale-avail");
+            if (!p) { el.textContent = ""; return; }
+            el.innerHTML = p.stock > 0
+                ? `Stock mein bachi: <b class="txt-green">${p.stock} bottles</b>`
+                : `<b class="txt-red">Abhi stock khatam hai (0)</b>`;
+        }
+
+        function addAgentSale() {
+            if (currentRole !== "agent" || !currentAgent) return;
+            const pid = document.getElementById("a-sale-perfume").value;
+            const qty = parseInt(document.getElementById("a-sale-qty").value, 10);
+            const amt = parseFloat(document.getElementById("a-sale-amt").value);
+            const note = document.getElementById("a-sale-note").value.trim();
+
+            const p = recordSale(currentAgent.id, currentAgent.name, pid, qty, amt, agentPayMode, note, getToday());
+            if (!p) return;
+            document.getElementById("a-sale-qty").value = "1";
+            document.getElementById("a-sale-amt").value = "";
+            document.getElementById("a-sale-note").value = "";
+            renderAgentAll();
+            toast(`Sale save ✅ (${p.name} ab ${p.stock} bachi)`);
+        }
+
+        function addAgentExpense() {
+            if (currentRole !== "agent" || !currentAgent) return;
+            const amt = parseFloat(document.getElementById("a-exp-amt").value);
+            const note = document.getElementById("a-exp-note").value.trim();
+            if (isNaN(amt) || amt <= 0) return toast("Sahi ₹ amount daalein!", true);
+            state.expenses.unshift({
+                id: uid("e"), date: getToday(),
+                agentId: currentAgent.id, agentName: currentAgent.name,
+                category: agentExpCat, amount: amt, note
+            });
+            saveState();
+            document.getElementById("a-exp-amt").value = "";
+            document.getElementById("a-exp-note").value = "";
+            renderAgentAll();
+            toast("Kharcha save ho gaya ✅");
+        }
+
+        function renderAgentHisab() {
+            if (currentRole !== "agent" || !currentAgent) return;
+            const fd = document.getElementById("a-filter-date").value;
+            const sales = state.sales.filter(s => s.agentId === currentAgent.id && (!fd || s.date === fd));
+            const exps = state.expenses.filter(e => e.agentId === currentAgent.id && (!fd || e.date === fd));
+            const rev = sales.reduce((a, b) => a + b.totalSale, 0);
+            const qty = sales.reduce((a, b) => a + b.qty, 0);
+            const cash = sales.filter(s => s.paymentMode === "Cash").reduce((a, b) => a + b.totalSale, 0);
+            const upi = sales.filter(s => s.paymentMode === "UPI").reduce((a, b) => a + b.totalSale, 0);
+            const cod = sales.filter(s => s.paymentMode === "COD").reduce((a, b) => a + b.totalSale, 0);
+            const exp = exps.reduce((a, b) => a + b.amount, 0);
+
+            document.getElementById("a-sum-sales").textContent = rs(rev);
+            document.getElementById("a-sum-qty").textContent = qty;
+            document.getElementById("a-sum-exp").textContent = rs(exp);
+            document.getElementById("a-sum-cash").textContent = rs(cash);
+            document.getElementById("a-sum-upi").textContent = rs(upi);
+            document.getElementById("a-sum-cod").textContent = rs(cod);
+            document.getElementById("a-sum-handover").textContent = rs(cash - exp);
+            document.getElementById("a-sum-salary").textContent = rs(currentAgent.salary || 0);
+
+            document.getElementById("a-sales-list").innerHTML = sales.length ? sales.map(s => `
+                <div class="item-card" style="padding:11px;">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${esc(s.perfumeName)} × ${s.qty}</div>
+                            <div class="item-meta">${esc(s.date)} | ${esc(s.paymentMode)}${s.note ? " | " + esc(s.note) : ""}</div>
+                        </div>
+                        <div class="txt-green" style="font-size:15px;">${rs(s.totalSale)}</div>
+                    </div>
+                </div>
+            `).join("") : `<div class="empty">Abhi koi sale entry nahi hai.</div>`;
+
+            document.getElementById("a-exp-list").innerHTML = exps.length ? exps.map(e => `
+                <div class="item-card" style="padding:11px;">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${esc(e.category)}</div>
+                            <div class="item-meta">${esc(e.date)}${e.note ? " | " + esc(e.note) : ""}</div>
+                        </div>
+                        <div class="txt-red" style="font-size:15px;">${rs(e.amount)}</div>
+                    </div>
+                </div>
+            `).join("") : `<div class="empty">Abhi koi kharcha entry nahi hai.</div>`;
+        }
+
+        // ===== EXPORT / BACKUP (OWNER ONLY) =====
+        function csvCell(v) { return `"${String(v ?? "").replace(/"/g, '""')}"`; }
+        function download(name, content, type) {
+            const blob = new Blob([content], { type });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
 
         function exportSalesCSV() {
-            let csv = "\uFEFFDate,Perfume,Qty,RatePerBottle,TotalSale,CostPerBottle,COGS,GrossProfit,PaymentMode,Staff,Note\n";
-            data.sales.forEach(s => {
-                csv += [s.date, s.perfumeName, s.qty, s.unitPrice.toFixed(2), s.totalSale.toFixed(2),
-                    s.costAtSale.toFixed(2), s.cogs.toFixed(2), (s.totalSale - s.cogs).toFixed(2),
-                    s.paymentMode, s.staffName, s.note].map(csvCell).join(",") + "\n";
+            if (currentRole !== "owner") return;
+            let csv = "\uFEFFDate,Agent,Perfume,Qty,TotalSale,Cost,Profit,Mode,Note\n";
+            state.sales.forEach(s => {
+                csv += [s.date, s.agentName, s.perfumeName, s.qty, s.totalSale.toFixed(2),
+                    s.cogs.toFixed(2), (s.totalSale - s.cogs).toFixed(2), s.paymentMode, s.note].map(csvCell).join(",") + "\n";
             });
-            downloadFile("HM_Sales.csv", csv, "text/csv;charset=utf-8;");
-        }
-
-        function exportStockCSV() {
-            let csv = "\uFEFFPerfume,Size,RemainingStock,AvgCostPerBottle,TotalStockValue\n";
-            data.perfumes.forEach(p => {
-                csv += [p.name, p.size, p.stock, p.avgCost.toFixed(2), (p.stock * p.avgCost).toFixed(2)].map(csvCell).join(",") + "\n";
-            });
-            downloadFile("HM_Stock.csv", csv, "text/csv;charset=utf-8;");
-        }
-
-        function exportExpensesCSV() {
-            let csv = "\uFEFFType,Date,Category,Detail,Amount\n";
-            data.expenses.forEach(e => {
-                csv += ["Daily", e.date, e.category, e.note, e.amount.toFixed(2)].map(csvCell).join(",") + "\n";
-            });
-            data.fixed.forEach(f => {
-                csv += ["Monthly Fixed", "-", f.category, f.title, f.monthlyAmount.toFixed(2)].map(csvCell).join(",") + "\n";
-            });
-            downloadFile("HM_Expenses.csv", csv, "text/csv;charset=utf-8;");
-        }
-
-        function exportDailyPnLCSV() {
-            const selMonth = document.getElementById("pnl-month").value || getLocalDate(0).slice(0, 7);
-            const days = daysInMonth(selMonth);
-            const fixedMonthly = data.fixed.reduce((s, f) => s + f.monthlyAmount, 0);
-            const fixedShare = fixedMonthly / days;
-            let csv = "\uFEFFDate,QtySold,Revenue,COGS,GrossProfit,DailyExpenses,FixedDailyShare,NetProfitLoss\n";
-
-            for (let d = 1; d <= days; d++) {
-                const dt = `${selMonth}-${String(d).padStart(2, "0")}`;
-                const ds = data.sales.filter(s => s.date === dt);
-                const de = data.expenses.filter(e => e.date === dt);
-                const rev = ds.reduce((s, x) => s + x.totalSale, 0);
-                const qty = ds.reduce((s, x) => s + x.qty, 0);
-                const cogs = ds.reduce((s, x) => s + x.cogs, 0);
-                const exp = de.reduce((s, x) => s + x.amount, 0);
-                const gross = rev - cogs;
-                const net = gross - exp - fixedShare;
-                csv += [dt, qty, rev.toFixed(2), cogs.toFixed(2), gross.toFixed(2),
-                    exp.toFixed(2), fixedShare.toFixed(2), net.toFixed(2)].map(csvCell).join(",") + "\n";
-            }
-            downloadFile(`HM_Daily_PnL_${selMonth}.csv`, csv, "text/csv;charset=utf-8;");
+            download(`HM_Sales_${getToday()}.csv`, csv, "text/csv;charset=utf-8;");
         }
 
         function exportJSON() {
-            downloadFile(`HM_Hisab_Backup_${getLocalDate(0)}.json`, JSON.stringify(data, null, 2), "application/json");
+            if (currentRole !== "owner") return;
+            download(`HM_Hisab_Backup_${getToday()}.json`, JSON.stringify(state, null, 2), "application/json");
         }
 
-        function importJSON(event) {
-            const file = event.target.files[0];
+        function importJSON(ev) {
+            if (currentRole !== "owner") return;
+            const file = ev.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
+            const r = new FileReader();
+            r.onload = function(e) {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!Array.isArray(parsed.perfumes)) return alert("Ye valid HM Hisab backup file nahi hai!");
-                    if (!confirm("Backup restore karne se abhi ka data is backup se replace ho jayega. Pakka karein?")) return;
-                    data = {
-                        perfumes: parsed.perfumes,
-                        purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
-                        sales: Array.isArray(parsed.sales) ? parsed.sales : [],
-                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-                        fixed: Array.isArray(parsed.fixed) ? parsed.fixed : []
+                    const p = JSON.parse(e.target.result);
+                    if (!Array.isArray(p.perfumes)) return toast("Galat backup file!", true);
+                    if (!confirm("Abhi ka data backup se replace hoga. Pakka karein?")) return;
+                    state = {
+                        perfumes: p.perfumes,
+                        agents: Array.isArray(p.agents) ? p.agents : [],
+                        purchases: Array.isArray(p.purchases) ? p.purchases : [],
+                        sales: Array.isArray(p.sales) ? p.sales : [],
+                        expenses: Array.isArray(p.expenses) ? p.expenses : [],
+                        fixed: Array.isArray(p.fixed) ? p.fixed : []
                     };
-                    saveData();
-                    renderAll();
-                    alert("Backup restore ho gaya!");
-                } catch (err) {
-                    alert("File read nahi ho payi — sahi JSON file chunein.");
-                }
+                    saveState();
+                    renderOwnerAll();
+                    toast("Backup restore hua ✅");
+                } catch (err) { toast("File read nahi hui!", true); }
             };
-            reader.readAsText(file);
-            event.target.value = "";
+            r.readAsText(file);
+            ev.target.value = "";
         }
 
-        function resetAllData() {
-            if (role !== "owner") return;
-            const check = prompt("Saara data delete karne ke liye apna Owner PIN daalein:");
-            if (check !== OWNER_PIN) return alert("Galat PIN! Data safe hai.");
-            if (!confirm("Sach mein saara stock, sales aur kharcha delete karna hai?")) return;
+        function resetAll() {
+            if (currentRole !== "owner") return;
+            const pw = prompt("Reset karne ke liye Owner Password daalein:");
+            if (pw !== OWNER_PASS) return toast("Galat Password!", true);
+            if (!confirm("Saara data, agents aur stock clear karein?")) return;
             localStorage.removeItem(STORAGE_KEY);
-            data = loadData();
-            renderAll();
-            alert("Data reset ho gaya.");
+            state = loadState();
+            renderOwnerAll();
+            toast("Saara data reset ho gaya");
         }
     </script>
 </body>
